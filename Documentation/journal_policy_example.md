@@ -6,7 +6,7 @@ The `journal` component separates the decision of what enters the persistent `sy
 
 External controllers can adjust this filtering logic at runtime without restarting processes or recompiling binaries. For example, a central health orchestrator managing a fleet of distributed daemons can dynamically scale log granularity across hosts. When an anomalous condition appears, an administrator or health daemon can focus on a single misbehaving component with a fine grained debug microscope. Once diagnosis concludes, the orchestrator restores quiet flight recorder defaults across the fleet. This design demonstrates strict physical decoupling between zero allocation logging and external control transports such as POSIX signals, Varlink, D-Bus or HTTP REST.
 
-This technical reference covers physical component boundaries, struct definitions and two concrete adapter implementations.
+This technical reference covers physical component boundaries, struct definitions, and two example implementations of runtime policy control.
 
 ## Architectural overview and physical levelization
 
