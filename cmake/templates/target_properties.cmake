@@ -1,6 +1,6 @@
 target_compile_features(${DIR_NAME} PRIVATE cxx_std_20)
 
-set(IWYU_MAPPING_FILE "${CMAKE_SOURCE_DIR}/iwyu_mappings.imp")
+set(IWYU_MAPPING_FILE "${CMAKE_SOURCE_DIR}/production_conf/iwyu_mappings.imp")
 set(IWYU_ARGS
         "${IWYU_PATH}$<SEMICOLON>-Xiwyu$<SEMICOLON>--mapping_file=${IWYU_MAPPING_FILE}"
 )

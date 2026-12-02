@@ -33,7 +33,7 @@ Inspect the PMU metrics captured by `perf_scope`.
 * **Branch misses.** Indicates unpredicted conditionals inside inner loops. Replace with lookup tables or arithmetic masking.
 * **Cache misses.** Indicates non-contiguous memory layouts. Reorder structs for cache line locality or use `std::span`.
 
-When deeper whole-application CPU instruction analysis is needed, run `cmake --build --preset Clang_Custom_Release --target Perf_stat`, `Perf_record` or `Perf_report` to inspect reports in `production_artifacts/profiling/perf/`.
+When deeper whole-application CPU instruction analysis is needed, run `cmake --build --preset Clang_Custom_Release --target Perf_stat`, `Perf_record` or `Perf_report` to inspect reports in `build/reports/Clang_Custom_Release/`.
 
 ## Step 3. Apply invariant preserving optimizations
 
@@ -51,7 +51,7 @@ Refactor the component implementation in `targets/<component>/<component>.cpp`.
 Run the unit test suite across both compilers to ensure optimizations did not introduce functional defects.
 
 ```bash
-./production_artifacts/build_all.sh custom debug
+./production_conf/build_all.sh custom debug
 ```
 
 Do not proceed to benchmark evaluation if any test fails.
@@ -64,7 +64,7 @@ Recompile and execute the benchmark under optimized release.
 cmake --build --preset Clang_Custom_Release --target <component>BENCH_run
 ```
 
-Inspect the benchmark report written to `production_artifacts/profiling/<component>_score_report.md`.
+Inspect the benchmark report written to `build/reports/Clang_Custom_Release/<component>_score_report.md`.
 
 ## Step 6. Evaluate stopping criteria
 

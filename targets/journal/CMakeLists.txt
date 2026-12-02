@@ -22,11 +22,9 @@ target_sources(${DIR_NAME}
         ${DIR_NAME}/${DIR_NAME}.hpp
 )
 
-# Link GCC libstdc++ experimental library for std::stacktrace support
 target_link_libraries(${DIR_NAME}
         PRIVATE
         PkgConfig::libsystemd
-        $<$<CXX_COMPILER_ID:GNU,Clang>:-lstdc++exp>
 )
 
 if(BUILD_TESTING)

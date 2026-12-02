@@ -106,7 +106,7 @@ include(${CMAKE_BINARY_DIR}/target_compile_options.cmake)
 
 target_compile_definitions(${DIR_NAME} PRIVATE
         COMPONENT_BASELINE_PATH="${CMAKE_CURRENT_SOURCE_DIR}/baseline.json"
-        COMPONENT_REPORT_PATH="${PROJECT_SOURCE_DIR}/production_artifacts/profiling/${COMPONENT_NAME}_score_report.md"
+        COMPONENT_REPORT_PATH="${TLE_REPORT_DIR}/${COMPONENT_NAME}_score_report.md"
 )
 
 target_link_libraries(${DIR_NAME}
@@ -187,7 +187,7 @@ Unbounded optimization consumes engineering effort when a component is already f
 
 ### Minimal hardware signals and stopping directives
 
-The evaluation engine compares live execution metrics directly against the birth baseline. Benchmark runs emit three minimal signals to standard output and `production_artifacts/profiling/<name>_score_report.md` for engineers and automated optimization loops.
+The evaluation engine compares live execution metrics directly against the birth baseline. Benchmark runs emit three minimal signals to standard output and `build/reports/<preset>/<name>_score_report.md` for engineers and automated optimization loops.
 
 **Relative speedup ratio.** Computes throughput progress by comparing current latency and CPU cycles against birth metrics.
 
@@ -215,7 +215,7 @@ Run the dedicated CMake benchmark target to measure the workload and print the p
 cmake --build --preset GNU_Custom_Release --target tbb_algosBENCH_run
 ```
 
-```markdown title="production_artifacts/profiling/tbb_algos_score_report.md"
+```markdown title="build/reports/GNU_Custom_Release/tbb_algos_score_report.md"
 # Component Benchmark Report (tbb_algos)
 - Latency (ns/op):      318450.00 (birth: 650000.00, speedup: 2.04x)
 - Hardware PMU/op:      cycles=910200.00, instructions=2450100.00, IPC=2.69, branch_misses=180.00, cache_misses=35.00
@@ -223,7 +223,7 @@ cmake --build --preset GNU_Custom_Release --target tbb_algosBENCH_run
 - Directive:            stop_hardware_saturated
 ```
 
-The report is written to stdout and saved to `production_artifacts/profiling/<name>_score_report.md`.
+The report is written to stdout and saved to `build/reports/<preset>/<name>_score_report.md`.
 
 ## Evaluating available global acceleration libraries
 
@@ -241,7 +241,7 @@ This verifies that the multi versioned IFUNC resolver dispatches to the `x86-64-
 
 ## Whole application profiling with Linux perf
 
-When you need to profile the entire application across all components or inspect disassembled assembly instructions, `cmake/perf.cmake` provides CMake targets that write reports to `production_artifacts/profiling/perf/`.
+When you need to profile the entire application across all components or inspect disassembled assembly instructions, `cmake/perf.cmake` provides CMake targets that write reports to `build/reports/<preset>/` while storing raw `perf.data` in `build/<preset>/profiling/`.
 
 * **`Perf_stat`.** Runs `perf stat` across hardware and scheduling counters and writes `perf_stat_report.txt`.
 * **`Perf_record`.** Records DWARF call graph samples with `perf record -g --call-graph dwarf -F 999` to `perf.data`.

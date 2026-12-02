@@ -20,7 +20,7 @@ cmake --build --preset Clang_Tidy
 
 Triage reported warnings into three categories:
 * **Category A critical issues.** Bugprone patterns, analyzer warnings and core guideline violations must be resolved immediately.
-* **Category B design notes.** Situational checks like `readability-magic-numbers` should be reviewed and logged in `production_artifacts/clang_tidy_state.md`.
+* **Category B design notes.** Situational checks like `readability-magic-numbers` should be reviewed and logged in `production_conf/clang_tidy_state.md`.
 * **Category C stylistic noise.** Minor naming warnings can be suppressed locally with a targeted comment when intentional.
 
 ## Step 2. Run Cppcheck static scan
@@ -36,7 +36,7 @@ Review findings for null pointer dereferences, array index bounds risks, uniniti
 
 ## Step 3. Run Include-What-You-Use header hygiene
 
-Audit header includes using the project mapping file `iwyu_mappings.imp`:
+Audit header includes using the project mapping file `production_conf/iwyu_mappings.imp`:
 
 ```bash
 cmake --preset GNU_Custom_Debug -DENABLE_IWYU=ON

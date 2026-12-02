@@ -19,7 +19,7 @@ Every preset name follows one pattern.
 | `Config` | `Debug`, `Debug_Deep`, `Release`, `RelWithDebInfo` | Optimization and checking level |
 | Suffix | none, `_Test`, `_Verify` | Configure and build preset, test preset, or workflow preset |
 
-Analysis presets drop the flavor part and use names such as `Clang_Tidy`, `Clang_ASan` and `GNU_UBSan`. Every configure preset writes to `Build/<presetName>`.
+Analysis presets drop the flavor part and use names such as `Clang_Tidy`, `Clang_ASan` and `GNU_UBSan`. Every configure preset writes to `build/<presetName>`.
 
 ## Custom build types drive the flag matrix
 
@@ -98,12 +98,12 @@ cmake --workflow --preset GNU_Custom_Debug_Verify
 cmake --workflow --preset Clang_Custom_Debug_Verify
 ```
 
-A workflow preset cannot span two configure presets. `production_artifacts/build_all.sh` therefore runs the GNU workflow followed by the Clang workflow and stops at the first failure.
+A workflow preset cannot span two configure presets. `production_conf/build_all.sh` therefore runs the GNU workflow followed by the Clang workflow and stops at the first failure.
 
 ```bash title="Run dual compiler verification script"
-./production_artifacts/build_all.sh custom debug
-./production_artifacts/build_all.sh default release
-./production_artifacts/build_all.sh custom deep
+./production_conf/build_all.sh custom debug
+./production_conf/build_all.sh default release
+./production_conf/build_all.sh custom deep
 ```
 
 The first argument picks the flavor and the second picks `debug`, `deep` or `release`. Running the script without arguments verifies `custom release`.

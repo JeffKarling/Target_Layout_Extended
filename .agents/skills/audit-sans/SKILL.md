@@ -48,8 +48,8 @@ ThreadSanitizer inspects concurrent memory accesses in `journal`, `tbb_algos` an
 Compile and test the repository across both GCC and Clang in custom debug and portable default release modes:
 
 ```bash
-./production_artifacts/build_all.sh custom debug
-./production_artifacts/build_all.sh default release
+./production_conf/build_all.sh custom debug
+./production_conf/build_all.sh default release
 ```
 
 Confirm that code compiles without warnings under both compilers and that no vendor specific extensions were introduced.
@@ -59,7 +59,7 @@ Confirm that code compiles without warnings under both compilers and that no ven
 Execute deep debug builds across both compilers (`_GLIBCXX_DEBUG_PEDANTIC` on GCC and `_LIBCPP_HARDENING_MODE_EXTENSIVE` plus `_GLIBCXX_ASSERTIONS` on Clang) to validate standard library preconditions and iterator ranges:
 
 ```bash
-./production_artifacts/build_all.sh custom deep
+./production_conf/build_all.sh custom deep
 ```
 
 This verifies that container indexing and iterator operations remain strictly within valid bounds across both toolchains.

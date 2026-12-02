@@ -20,8 +20,8 @@ The root `CMakeLists.txt` forces `BUILD_TESTING` off for any build type containi
 To prevent warning fatigue while keeping active builds clean, findings are grouped into three categories.
 
 * **Category A safety critical checks.** Bugprone patterns, analyzer defects and core guideline violations that are fixed before committing.
-* **Category B situational design warnings.** Checks such as `readability-magic-numbers` that warrant periodic review and are logged in `production_artifacts/clang_tidy_state.md`.
-* **Category C stylistic noise.** Minor identifier length or formatting warnings logged in `production_artifacts/clang_tidy_state.md` or suppressed locally with a targeted comment when intentional.
+* **Category B situational design warnings.** Checks such as `readability-magic-numbers` that warrant periodic review and are logged in `production_conf/clang_tidy_state.md`.
+* **Category C stylistic noise.** Minor identifier length or formatting warnings logged in `production_conf/clang_tidy_state.md` or suppressed locally with a targeted comment when intentional.
 
 ## Dependency hygiene with ENABLE_IWYU and ENABLE_CPPCHECK
 
@@ -37,7 +37,7 @@ cmake --preset GNU_Custom_Debug -DENABLE_CPPCHECK=ON
 cmake --build --preset GNU_Custom_Debug
 ```
 
-* **Include What You Use via `iwyu_mappings.imp`.** Ensures every component `.hpp` and `.cpp` file directly includes the headers it uses and removes unused transitive includes.
+* **Include What You Use via `production_conf/iwyu_mappings.imp`.** Ensures every component `.hpp` and `.cpp` file directly includes the headers it uses and removes unused transitive includes.
 * **Cppcheck via `ENABLE_CPPCHECK`.** Runs inline with C++23 enabled to surface null pointer dereferences, bounds errors and resource leaks.
 
 ## Deep debug standard library hardening
@@ -58,7 +58,7 @@ Enabled automatically in custom release and debug builds across GNU and Clang pr
 Run `GNU_Custom_Debug_Deep` and `Clang_Custom_Debug_Deep` across both compilers using the unified runner.
 
 ```bash title="Run deep debug verification across both compilers"
-./production_artifacts/build_all.sh custom deep
+./production_conf/build_all.sh custom deep
 ```
 
 * **GNU Deep Debug.** Defines `_GLIBCXX_DEBUG` and `_GLIBCXX_DEBUG_PEDANTIC` to replace standard containers with safe debug wrappers that track every iterator's attachment to its parent container. Dereferencing an iterator after a container reallocation or comparing iterators from two different containers aborts with a diagnostic message.

@@ -32,10 +32,10 @@ struct item_context {
 };
 
 // Static message string paired with raw binary runtime variables
-jrn::log(
-    jrn::severity::info,
-    jrn::message{"Processing item"},
-    jrn::as_binary_payload(item_context{.item_id = item_id, .flags = flags})
+journal::log(
+    journal::severity::info,
+    journal::message{"Processing item"},
+    journal::as_binary_payload(item_context{.item_id = item_id, .flags = flags})
 );
 ```
 
@@ -47,7 +47,7 @@ This design follows three core principles.
 
 ## The journal component sits at the lowest physical level
 
-Because `struct catalog` holds `journal::catalog_entry` fields and lives in the public header, every operational component links `${PROJECT_NAME}::journal` as `PUBLIC`. In Lakos terms `journal` is a level one component that every service component depends on. It must therefore stay small and stable, and it never links back to any component under `targets/`. Its own private dependencies on `libsystemd` and `-lstdc++exp` do not leak into consumer headers.
+Because `struct catalog` holds `journal::catalog_entry` fields and lives in the public header, every operational component links `${PROJECT_NAME}::journal` as `PUBLIC`. In Lakos terms `journal` is a level one component that every service component depends on. It must therefore stay small and stable, and it never links back to any component under `targets/`. Its own private dependency on `libsystemd` does not leak into consumer headers.
 
 ## Adding journal to CMakeLists.txt
 
