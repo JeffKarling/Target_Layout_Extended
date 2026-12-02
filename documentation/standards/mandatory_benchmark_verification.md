@@ -48,7 +48,7 @@ The `baseline.json` file serves as a fixed reference anchor recorded when the co
 
 Live hardware performance counters captured during workload execution serve as the physical source of bottleneck diagnosis. The benchmark component measures CPU cycles, retired instructions, branch misses and cache misses directly from silicon registers.
 
-Engineers inspect the benchmark console output or the generated report in `production_artifacts/profiling/<name>_score_report.md`. The report highlights speedup progress, diagnosed bottlenecks and action directives.
+Engineers inspect the benchmark console output or the generated report in `build/reports/<preset>/<name>_score_report.md`. The report highlights speedup progress, diagnosed bottlenecks and action directives.
 
 Any noticeable regression in latency or instruction counts must be resolved before presenting changes as complete.
 

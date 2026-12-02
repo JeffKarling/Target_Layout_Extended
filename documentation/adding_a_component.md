@@ -217,8 +217,8 @@ As a component grows, keep its physical boundary clean by following three rules 
 After scaffolding the files, run verification across both GNU GCC and LLVM Clang.
 
 ```bash title="Run compiler verification suites"
-./production_artifacts/build_all.sh custom debug
-./production_artifacts/build_all.sh default release
+./production_conf/build_all.sh custom debug
+./production_conf/build_all.sh default release
 ```
 
 Both compilers must compile and pass all tests before submitting code changes.

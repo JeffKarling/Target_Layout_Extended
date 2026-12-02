@@ -14,7 +14,7 @@ This guide details the infrastructure required for production Linux engineering.
 
 The project targets Linux and resolves every third party dependency through `pkg-config` in `cmake/dependencies.cmake`.
 
-* **Toolchain.** CMake 3.25 or newer, GCC and Clang with C++23 support. The `journal` component links `-lstdc++exp` for `std::stacktrace` via generator expression, so both compilers build against libstdc++ from GCC 14 or newer.
+* **Toolchain.** CMake 3.25 or newer, GCC and Clang with C++23 support.
 * **Libraries.** `protobuf` with a matching `protoc`, `tbb`, `libsystemd` and `gtest` when `BUILD_TESTING` is on.
 * **Optional tools.** Use `perf` for profiling components and `dot` from Graphviz for dependency graphs. Static analysis uses `clang-tidy`, `include-what-you-use` and `cppcheck`. The build picks up `ccache` automatically when present.
 
@@ -179,4 +179,4 @@ Because every component is a one to one CMake target, `cmake/graphviz.cmake` exp
 cmake --build --preset GNU_Custom_Debug --target graphviz
 ```
 
-This generates `production_artifacts/graphviz/project.dot` and renders `production_artifacts/graphviz/project.svg`. Both human engineers and AI coding assistants can inspect `project.dot` to see every component and its `PUBLIC` versus `PRIVATE` links in one place.
+This generates `build/GNU_Custom_Debug/graphviz/project.dot` and renders `build/reports/GNU_Custom_Debug/project.svg`. Both human engineers and AI coding assistants can inspect `project.dot` to see every component and its `PUBLIC` versus `PRIVATE` links in one place.

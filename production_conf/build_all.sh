@@ -2,7 +2,7 @@
 set -e
 
 # build_all.sh - Unified multi-compiler build and test verification runner
-# Usage: ./production_artifacts/build_all.sh [custom | default] [release | debug | deep]
+# Usage: ./production_conf/build_all.sh [custom | default] [release | debug | deep]
 
 TYPE="custom"
 MODE="release"

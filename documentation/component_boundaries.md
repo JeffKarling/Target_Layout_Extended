@@ -202,7 +202,7 @@ In the JSON output, `systemd-journald` represents `RAW_PAYLOAD` as a numeric byt
 Every 8 bytes form one little endian 64 bit address. Unpacking the first two entries produces addresses `0x4058bf` and `0x4036d6`. Passing them to `addr2line` resolves the exact C++ source locations.
 
 ```bash title="Resolve frame addresses with addr2line"
-addr2line -e ./Build/Clang_Custom_Debug/targets/journal/journalTEST/journalTEST -f -C 0x4058bf 0x4036d6
+addr2line -e ./build/Clang_Custom_Debug/targets/journal/journalTEST/journalTEST -f -C 0x4058bf 0x4036d6
 ```
 
 The symbolizer prints the demangled function signature along with the file and line number.

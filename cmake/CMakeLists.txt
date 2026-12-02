@@ -14,6 +14,11 @@ configure_file(
         COPYONLY
 )
 
+cmake_path(GET CMAKE_BINARY_DIR FILENAME TLE_PRESET_NAME)
+cmake_path(GET CMAKE_BINARY_DIR PARENT_PATH TLE_BUILD_ROOT)
+set(TLE_REPORT_DIR "${TLE_BUILD_ROOT}/reports/${TLE_PRESET_NAME}" CACHE INTERNAL "Directory for generated preset reports and diagrams")
+file(MAKE_DIRECTORY "${TLE_REPORT_DIR}")
+
 include(iwyu)
 include(dependencies)
 include(graphviz)

@@ -165,6 +165,6 @@ jobs:
         with:
           name: architecture-and-benchmark-artifacts
           path: |
-            production_artifacts/graphviz/project.dot
-            production_artifacts/graphviz/project.svg
-            production_artifacts/profiling/tbb_algos_score_report.md
+            build/GNU_Custom_Release/graphviz/project.dot
+            build/reports/GNU_Custom_Release/project.svg
+            build/reports/GNU_Custom_Release/tbb_algos_score_report.md

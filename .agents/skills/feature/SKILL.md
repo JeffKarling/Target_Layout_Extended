@@ -154,8 +154,8 @@ Never expose multiple exception pathways to callers. Use value based status retu
 Compile and execute unit tests across both GNU GCC and LLVM Clang:
 
 ```bash
-./production_artifacts/build_all.sh custom debug
-./production_artifacts/build_all.sh default release
+./production_conf/build_all.sh custom debug
+./production_conf/build_all.sh default release
 ```
 
 Confirm that 100% of test targets pass cleanly under both toolchains.

@@ -1,7 +1,7 @@
 site_name: Target Layout Extended
 site_url: https://jeffkarling.github.io/Target_Layout_Extended/
-site_dir: site
-docs_dir: Documentation
+site_dir: ../site
+docs_dir: ../documentation
 repo_url: https://github.com/JeffKarling/Target_Layout_Extended
 
 theme:

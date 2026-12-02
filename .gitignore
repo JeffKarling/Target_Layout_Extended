@@ -32,7 +32,7 @@
 *.app
 
 # CMake build outputs and caches
-/Build/
+/build/
 /[Bb]uild/
 /site/
 CMakeFiles/
@@ -61,7 +61,3 @@ compile_commands.json
 # OS generated files
 .DS_Store
 Thumbs.db
-
-# Generated profiling and diagram artifacts
-/production_artifacts/profiling/
-/production_artifacts/graphviz/
