@@ -1,0 +1,89 @@
+[project]
+site_name = "Target Layout Extended"
+site_url = "https://jeffkarling.github.io/Target_Layout_Extended/"
+site_dir = "site"
+docs_dir = "documentation"
+repo_url = "https://github.com/JeffKarling/Target_Layout_Extended"
+
+nav = [
+    { "General" = [
+        { "How it works" = "index.md" },
+        { "Component boundaries and catalogs" = "component_boundaries.md" },
+        { "Benchmarking and hardware performance baselines" = "benchmarking_and_profiling.md" },
+        { "Journal performance comparison" = "journal_performance_comparison.md" },
+        { "Presets and multi compiler workflow" = "presets_and_compilers.md" },
+        { "Static analysis and deep debug" = "static_analysis_and_debug.md" },
+        { "Runtime sanitizers" = "sanitizer_guide.md" },
+    ]},
+    { "Developer guides" = [
+        { "Adding a component" = "adding_a_component.md" },
+        { "Boundary error and nullopt guide" = "boundary_error_developer_guide.md" },
+        { "Journal developer guide" = "journal_developer_guide.md" },
+        { "Journal runtime policy guide" = "journal_policy_example.md" },
+        { "Benchmarking and perf_scope guide" = "benchmarking_developer_guide.md" },
+    ]},
+    { "Standards" = [
+        { "Overview" = "standards/index.md" },
+        { "Mandatory angle bracket includes" = "standards/mandatory_angle_bracket_includes.md" },
+        { "Scott Meyers interface design" = "standards/meyers_interface_design.md" },
+        { "Ranges and memoryless views" = "standards/ranges_and_views.md" },
+        { "Boundary exceptions and catalogs" = "standards/boundary_exceptions_and_catalog_logging.md" },
+        { "Generous structured logging" = "standards/generous_structured_logging.md" },
+        { "Component segmentation" = "standards/component_segmentation_opportunities.md" },
+        { "Shared target overrides" = "standards/override_shared_target_defaults.md" },
+        { "Mandatory test updates" = "standards/mandatory_test_updates.md" },
+        { "Mandatory benchmark verification" = "standards/mandatory_benchmark_verification.md" },
+        { "Function multi versioning and target clones" = "standards/function_multi_versioning_and_target_clones.md" },
+        { "Documentation and writing style" = "standards/documentation_and_natural_writing.md" },
+    ]},
+]
+
+[project.theme]
+variant = "modern"
+features = [
+    "content.code.annotate",
+    "content.code.copy",
+    "content.code.select",
+    "content.tabs.link",
+    "navigation.instant",
+    "navigation.sections",
+    "navigation.top",
+    "navigation.tracking",
+    "search.highlight",
+]
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "indigo"
+accent = "indigo"
+
+[project.theme.palette.toggle]
+icon = "lucide/sun"
+name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "indigo"
+accent = "indigo"
+
+[project.theme.palette.toggle]
+icon = "lucide/moon"
+name = "Switch to light mode"
+
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.footnotes]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.tables]
+[project.markdown_extensions.toc]
+permalink = true
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+line_spans = "__span"
+pygments_lang_class = true
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.snippets]
+[project.markdown_extensions.pymdownx.superfences]
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true

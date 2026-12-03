@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <cmath>
 #include <ranges>
-#include <stdexcept>
 
 namespace {
 
@@ -44,10 +43,11 @@ namespace tle::tbb_algos {
         std::span<double> values,
         std::size_t inner_iterations
     ) noexcept -> bool {
+        if (inner_iterations == 0U) {
+            journal::log(journal::severity::warning, journal::message{"inner_iterations must be greater than zero"});
+            return false;
+        }
         try {
-            if (inner_iterations == 0U) {
-                throw std::invalid_argument("inner_iterations must be greater than zero");
-            }
             oneapi::tbb::parallel_for_each(values.begin(), values.end(), [inner_iterations](double& val) noexcept {
                 double acc = val;
                 for (std::size_t const i : std::views::iota(std::size_t{0U}, inner_iterations)) {
@@ -69,13 +69,14 @@ namespace tle::tbb_algos {
         float b,
         float c
     ) noexcept -> bool {
+        if (output.size() != input.size()) {
+            journal::log(journal::severity::warning, journal::message{"output and input span sizes must match"});
+            return false;
+        }
+        if (output.empty()) {
+            return true;
+        }
         try {
-            if (output.size() != input.size()) {
-                throw std::invalid_argument("output and input span sizes must match");
-            }
-            if (output.empty()) {
-                return true;
-            }
             auto const total_size = output.size();
             oneapi::tbb::parallel_for(
                 oneapi::tbb::blocked_range<std::size_t>(0U, total_size, 2048U),
