@@ -3,26 +3,32 @@
 #include <journal/journal.hpp>
 #include <fstream>
 #include <sstream>
-#include <stdexcept>
 
 namespace tle::db_export {
 
     auto format_database_snapshot(
         const std::filesystem::path& db_path
     ) noexcept -> std::optional<std::string> {
+        if (db_path.empty()) {
+            journal::log(journal::severity::warning, journal::message{"database path is empty"});
+            return std::nullopt;
+        }
         try {
-            if (db_path.empty()) {
-                throw std::invalid_argument("database path is empty");
-            }
-
             std::ifstream input(db_path.string(), std::ios::in | std::ios::binary);
             if (!input.is_open()) {
-                throw std::runtime_error("failed to open database file: " + db_path.string());
+                journal::log(
+                    journal::severity::warning,
+                    journal::message{"failed to open database file: " + db_path.string()}
+                );
+                return std::nullopt;
             }
 
             ItemDatabase database;
             if (!database.ParseFromIstream(&input)) {
-                throw std::runtime_error("failed to parse protobuf database: " + db_path.string());
+                throw journal::catalog_exception(
+                    k_catalog.k_export_failed,
+                    "failed to parse protobuf database: " + db_path.string()
+                );
             }
 
             return format_item_records(database.items());

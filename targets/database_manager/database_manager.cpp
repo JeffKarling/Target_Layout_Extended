@@ -7,7 +7,6 @@
 #include <fstream>
 #include <optional>
 #include <ranges>
-#include <stdexcept>
 #include <string>
 #include <utility>
 
@@ -36,10 +35,11 @@ namespace tle::database_manager {
     }
 
     auto database_store::open(const std::filesystem::path& db_path) noexcept -> std::optional<database_store> {
+        if (db_path.empty()) {
+            journal::log(journal::severity::warning, journal::message{"rejected open with empty database path"});
+            return std::nullopt;
+        }
         try {
-            if (db_path.empty()) {
-                throw journal::catalog_exception(k_catalog.k_init_failed, "database path must not be empty");
-            }
             database_store store;
             if (!store.initialize(db_path)) {
                 return std::nullopt;
@@ -57,10 +57,11 @@ namespace tle::database_manager {
     }
 
     auto database_store::initialize(const std::filesystem::path& db_path) noexcept -> bool {
+        if (db_path.empty()) {
+            journal::log(journal::severity::warning, journal::message{"rejected initialize with empty database path"});
+            return false;
+        }
         try {
-            if (db_path.empty()) {
-                throw journal::catalog_exception(k_catalog.k_init_failed, "database path must not be empty");
-            }
             std::scoped_lock const lock(_db_mutex);
             _db_path = db_path;
             return load();
@@ -70,10 +71,11 @@ namespace tle::database_manager {
     }
 
     auto database_store::add_item(const Item& item) noexcept -> bool {
+        if (item.id().empty()) {
+            journal::log(journal::severity::warning, journal::message{"rejected item with empty id"});
+            return false;
+        }
         try {
-            if (item.id().empty()) {
-                throw journal::catalog_exception(k_catalog.k_add_item_failed, "item id must not be empty");
-            }
             std::scoped_lock const lock(_db_mutex);
 
             auto const items_view = std::ranges::subrange(
@@ -100,18 +102,20 @@ namespace tle::database_manager {
     auto database_store::save_to(const std::filesystem::path& path) const noexcept -> bool {
         try {
             if (!detail::is_writable_path(path)) {
-                throw journal::catalog_exception(
-                    k_catalog.k_save_failed,
-                    "destination path is not writable: " + path.string()
+                journal::log(
+                    journal::severity::error,
+                    journal::message{"destination path is not writable: " + path.string()}
                 );
+                return false;
             }
 
             std::ofstream out(path.string(), std::ios::out | std::ios::binary | std::ios::trunc);
             if (!out.is_open()) {
-                throw journal::catalog_exception(
-                    k_catalog.k_save_failed,
-                    "failed to open destination file: " + path.string()
+                journal::log(
+                    journal::severity::error,
+                    journal::message{"failed to open destination file: " + path.string()}
                 );
+                return false;
             }
             if (!_database.SerializeToOstream(&out)) {
                 throw journal::catalog_exception(
