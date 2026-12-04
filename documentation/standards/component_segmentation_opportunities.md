@@ -1,6 +1,6 @@
 # Component segmentation opportunities
 
-## Independent target isolation
+## Independent component isolation
 
 Every component in Target Layout Extended is an independent CMake target with strict private and public boundaries. Engineers must view physical boundaries as enablers for incremental adoption, clean encapsulation and localized optimization.
 
@@ -10,7 +10,9 @@ Keep component boundaries sharp as responsibilities grow.
 
 **Private internal helpers.** When helper functions or classes are only used inside a single component, place `<helper>.hpp` and `<helper>.cpp` at the root of `targets/<name>/` outside the `PUBLIC FILE_SET` directory `targets/<name>/<name>/`, and register `<helper>.cpp` under `PRIVATE` in `target_sources()`. Because CMake defaults the `FILE_SET` base directory to `targets/<name>/` so `<name>/<name>.hpp` resolves, linked consumers technically have `targets/<name>/` on their `-I` path. Encapsulation of `<helper>.hpp` therefore relies on two rules: quoted includes `#include "..."` are prohibited across the repository, and downstream consumers must only include target-prefixed `<name>/<name>.hpp` headers listed in `PUBLIC FILE_SET`.
 
-**Splitting a new sibling target.** When a helper type, schema or algorithm is needed by a second component, split it into its own physical directory `targets/<new_name>/`. Give the new component its own public header, catalog and unit test suite. Never reach across component directories to share private files.
+**Splitting a new sibling component.** When a helper type, schema or algorithm is needed by a second component, split it into its own physical directory `targets/<new_name>/`. Give the new component its own public header, catalog and unit test suite. Never reach across component directories to share private files.
+
+**Scaling to Lakos packages in large codebases.** As a repository grows to hundreds of components, cohesive components can be grouped into a Lakos package directory while preserving every internal component boundary. See [grouping components into packages](../package_grouping_guide.md) for package target options and tradeoffs.
 
 **Zero link time overhead in release builds.** Splitting functionality into fine grained static targets does not penalize release binaries because `target_properties.cmake` enables `INTERPROCEDURAL_OPTIMIZATION` when `ENABLE_IPO` is on, allowing the linker to inline across static archive boundaries.
 
@@ -31,7 +33,7 @@ Consumers link against the component without changing their own compile features
 
 When public interfaces genuinely benefit from newer standard types, standard requirements propagate through public usage requirements.
 
-Only components linking the target inherit the newer standard requirement. Unrelated branches of the dependency graph remain on their existing baseline standard.
+Only components linking that component inherit the newer standard requirement. Unrelated branches of the dependency graph remain on their existing baseline standard.
 
 ```cmake
 # Header contract introduces concepts or types requiring C++23

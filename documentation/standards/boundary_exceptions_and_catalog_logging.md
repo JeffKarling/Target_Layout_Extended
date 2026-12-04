@@ -10,7 +10,7 @@ Exceptions must never escape across a component boundary. The public interface c
 
 When a component exposes multiple exception pathways or detailed error enums in its return type, it creates tight symbiosis between caller and callee. The upstream caller becomes coupled to callee internal failure hierarchies.
 
-If an upstream caller genuinely needs to branch on two different conditions, the component should split the operation into separate functions or split into smaller targets. Once a boundary function gives up, the upstream C++ caller only needs `false` or `std::nullopt` to steer control flow, while `systemd-journald` receives the exact failure root cause and flushed lookbehind breadcrumbs.
+If an upstream caller genuinely needs to branch on two different conditions, the component should split the operation into separate functions or split into smaller components. Once a boundary function gives up, the upstream C++ caller only needs `false` or `std::nullopt` to steer control flow, while `systemd-journald` receives the exact failure root cause and flushed lookbehind breadcrumbs.
 
 ## Catalogs represent boundary contract failures
 

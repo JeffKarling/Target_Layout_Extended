@@ -8,11 +8,19 @@ Today, software iteration moves at unprecedented velocity. Rapid refactoring and
 
 Target Layout Extended pairs every physical component with a dedicated performance baseline component in `<name>BENCH/`. By measuring hardware performance counters against committed baseline scorecards, the architecture provides objective mathematical guardrails that ensure high velocity changes never compromise production runtime performance.
 
-This guide details the infrastructure required for production Linux engineering. Read [component boundaries and catalogs](component_boundaries.md) to explore the boundary failure contract, or follow [adding a component](adding_a_component.md) when scaffolding a new component. Explore [engineering standards](standards/index.md) for interface design, ranges usage and compiler policies.
+## Scaling large projects
+
+A flat directory of components works well for small and medium repositories, but how does an explicit component DAG scale across larger codebases? John Lakos anticipated that scale in his physical design hierarchy by introducing **packages** in addition to **components**.
+
+* **Packages as a reuse enabler.** At small and medium scale, projects is managble without introducing packages. But packages in small/medium projects can still be useful for decluttering or exporting code for reuse across projects.
+* **Packages as a scaleing solution.** When a codebase grows large, components is grouped into package directories. The package both declutters and reduces downstream linking while keeping components isolated and independently testable.
+* **Packages must enforce component cohersion.** Just as components must be acyclic, packages must only group components that belong together due to being consumed together. In addition, grouping weakly related components only because they seldom change forces consumers to link code they never call and creates false coupling.
+
+See [grouping components into packages](package_grouping_guide.md) for the practical CMake options and tradeoffs when introducing a package boundary.
 
 ## Prerequisites
 
-The project targets Linux and resolves every third party dependency through `pkg-config` in `cmake/dependencies.cmake`.
+This guide details the infrastructure required for production Linux engineering. Read [component boundaries and catalogs](component_boundaries.md) to explore the boundary failure contract, or follow [adding a component](adding_a_component.md) when scaffolding a new component. For large repositories, read [grouping components into packages](package_grouping_guide.md) to scale the physical model. Explore [engineering standards](standards/index.md) for interface design, ranges usage and compiler policies.
 
 * **Toolchain.** CMake 3.25 or newer, GCC and Clang with C++23 support.
 * **Libraries.** `protobuf` with a matching `protoc`, `tbb`, `libsystemd` and `gtest` when `BUILD_TESTING` is on.
