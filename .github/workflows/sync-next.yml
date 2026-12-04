@@ -1,0 +1,54 @@
+name: Sync Next With Main
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions: read-all
+
+concurrency:
+  group: "sync-next"
+  cancel-in-progress: false
+
+jobs:
+  sync-next:
+    name: Sync next branch from main
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Sync origin/next from origin/main
+        run: |
+          git fetch origin main next
+
+          if ! git show-ref --verify --quiet refs/remotes/origin/next; then
+            echo "origin/next does not exist; nothing to sync."
+            exit 0
+          fi
+
+          if git merge-base --is-ancestor origin/main origin/next; then
+            echo "origin/next already contains origin/main."
+            exit 0
+          fi
+
+          # When origin/next and origin/main have identical file trees (e.g. right after
+          # a squash merge of next into main), fast-reset next to main to avoid merge commits.
+          if git diff --quiet origin/main origin/next; then
+            git push --force-with-lease origin origin/main:refs/heads/next
+            echo "Reset origin/next to origin/main."
+            exit 0
+          fi
+
+          # Otherwise preserve unmerged work on next by merging origin/main into it.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B next origin/next
+          git merge --no-edit origin/main
+          git push origin next

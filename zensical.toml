@@ -21,6 +21,7 @@ nav = [
         { "Journal developer guide" = "journal_developer_guide.md" },
         { "Journal runtime policy guide" = "journal_policy_example.md" },
         { "Benchmarking and perf_scope guide" = "benchmarking_developer_guide.md" },
+        { "Grouping components into packages" = "package_grouping_guide.md" },
     ]},
     { "Standards" = [
         { "Overview" = "standards/index.md" },

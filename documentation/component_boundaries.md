@@ -34,7 +34,7 @@ Message catalogs are a native feature of `systemd-journald`, not an internal nam
 
 ## Exception boundaries and when noexcept applies
 
-Inside a component `.cpp` file, standard C++ exceptions and throwing standard library or third party calls are often convenient. Allowing exceptions to escape across subsystem boundaries introduces coupling between targets.
+Inside a component `.cpp` file, standard C++ exceptions and throwing standard library or third party calls are often convenient. Allowing exceptions to escape across subsystem boundaries introduces coupling between components.
 
 * **Hidden control flow.** A function signature in `<name>/<name>.hpp` does not declare which exception types its internal implementation or transitive `PRIVATE` dependencies might throw.
 * **ABI and compiler flag friction.** Propagating exceptions across boundaries requires uniform unwinding tables and matching exception semantics across linked targets.

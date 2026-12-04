@@ -6,7 +6,7 @@ See [benchmarking and hardware performance baselines](benchmarking_and_profiling
 
 ## Colocated benchmark layout
 
-Just as `<name>TEST/` isolates unit verification, `<name>BENCH/` isolates performance measurement. Review [component segmentation opportunities](standards/component_segmentation_opportunities.md) for how isolated targets enable fine grained benchmarking.
+Just as `<name>TEST/` isolates unit verification, `<name>BENCH/` isolates performance measurement. Review [component segmentation opportunities](standards/component_segmentation_opportunities.md) for how isolated components enable fine grained benchmarking.
 
 ```text title="Colocated benchmark directory layout"
 targets/tbb_algos/
