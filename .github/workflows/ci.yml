@@ -81,7 +81,7 @@ jobs:
 
       - name: Verify CMake formatting with gersemi
         run: |
-          uvx --python 3.14 gersemi --check --diff CMakeLists.txt cmake/ targets/
+          uvx --python-downloads automatic --python 3.14 gersemi --check --diff CMakeLists.txt cmake/ targets/
 
       - name: Verify mandatory angle bracket includes
         run: |
