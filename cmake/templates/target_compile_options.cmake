@@ -118,9 +118,9 @@ target_compile_options(
         -O2
         -g
         -fsanitize=thread
-        -fPIE
         -fno-omit-frame-pointer
         -fno-optimize-sibling-calls>
+        $<$<AND:$<CONFIG:Clang_TSan>,$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>>:-fPIE>
         $<$<CONFIG:Clang_ASan>:-march=native
         -O2
         -g
@@ -131,9 +131,9 @@ target_compile_options(
         -O2
         -g
         -fsanitize=leak
-        -fPIE
         -fno-omit-frame-pointer
         -fno-optimize-sibling-calls>
+        $<$<AND:$<CONFIG:Clang_LSan>,$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>>:-fPIE>
         # GNU GCC custom build options
         $<$<CONFIG:GNU_Release>:-march=native
         -O3
