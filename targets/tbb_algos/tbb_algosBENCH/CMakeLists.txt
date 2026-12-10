@@ -6,23 +6,25 @@ add_executable(${DIR_NAME} ${DIR_NAME}.cpp)
 include(${CMAKE_BINARY_DIR}/target_properties.cmake)
 include(${CMAKE_BINARY_DIR}/target_compile_options.cmake)
 
-target_compile_definitions(${DIR_NAME} PRIVATE
+target_compile_definitions(
+    ${DIR_NAME}
+    PRIVATE
         COMPONENT_BASELINE_PATH="${CMAKE_CURRENT_SOURCE_DIR}/baseline.json"
         COMPONENT_REPORT_PATH="${TLE_REPORT_DIR}/${COMPONENT_NAME}_score_report.md"
 )
 
-target_link_libraries(${DIR_NAME}
-        PRIVATE
-        ${PROJECT_NAME}::${COMPONENT_NAME}
-        ${PROJECT_NAME}::perf_scope
+target_link_libraries(
+    ${DIR_NAME}
+    PRIVATE ${PROJECT_NAME}::${COMPONENT_NAME} ${PROJECT_NAME}::observability_package
 )
 
 add_test(NAME ${DIR_NAME} COMMAND ${DIR_NAME})
 
-add_custom_target(${DIR_NAME}_run
-        COMMAND $<TARGET_FILE:${DIR_NAME}>
-        DEPENDS ${DIR_NAME}
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-        COMMENT "Running component benchmark ${DIR_NAME} and evaluating against baseline.json"
-        VERBATIM
+add_custom_target(
+    ${DIR_NAME}_run
+    COMMAND $<TARGET_FILE:${DIR_NAME}>
+    DEPENDS ${DIR_NAME}
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    COMMENT "Running component benchmark ${DIR_NAME} and evaluating against baseline.json"
+    VERBATIM
 )

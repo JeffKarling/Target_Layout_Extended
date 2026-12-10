@@ -20,7 +20,7 @@ Determine whether the capability belongs inside an existing component or warrant
 Map where the component sits in the acyclic dependency graph. Consult `cmake/dependencies.cmake` first to evaluate whether a globally defined third party library already provides the required data structures, algorithms or acceleration routines. Avoid writing redundant internal implementations from scratch when an existing global dependency is available. Ensure all external dependencies link `PRIVATE` in `targets/<name>/CMakeLists.txt`. Public headers must never include third party headers or expose vendor types.
 
 3. **Public boundary contract.**
-Design the interface in `targets/<name>/<name>/<name>.hpp`. Follow Scott Meyers rules from `.agents/rules/meyers_interface_design.md` and ranges guidelines from `.agents/rules/ranges_and_views.md`. Determine if the component is an operational boundary requiring `noexcept` status returns.
+Design the interface in `targets/<name>/tle/<name>/<name>.hpp`. Follow Scott Meyers rules from `.agents/rules/meyers_interface_design.md` and ranges guidelines from `.agents/rules/ranges_and_views.md`. Determine if the component is an operational boundary requiring `noexcept` status returns.
 
 4. **Catalog error taxonomy and logging.**
 Plan component catalog entries following `.agents/rules/boundary_exceptions_and_catalog_logging.md`. Catalogs in `<name>.catalog` and `struct catalog` document the public boundary failure contracts of the component. Operational components must never leak exceptions across their public boundary. A focused operational component catches unhandled exceptions at its boundary firewall and transforms them into boolean status via `journal::catch_boundary_exception`. It emits internal operational diagnostics via `journal::log` across all eight Syslog severities into the lock free flight recorder ring buffer.
@@ -37,7 +37,7 @@ Review `.agents/rules/component_segmentation_opportunities.md` and `.agents/rule
 
 ## Step 1. Draft the public interface
 
-Design the component header in `targets/<name>/<name>/<name>.hpp`.
+Design the component header in `targets/<name>/tle/<name>/<name>.hpp`.
 
 Follow Scott Meyers principles from `.agents/rules/meyers_interface_design.md`:
 * Wrap primitive types in strong types or scoped enums.
@@ -86,7 +86,7 @@ target_sources(${DIR_NAME}
         FILE_SET ${DIR_NAME}
         TYPE HEADERS
         FILES
-        ${DIR_NAME}/${DIR_NAME}.hpp
+        ${PROJECT_NAME}/${DIR_NAME}/${DIR_NAME}.hpp
 )
 
 target_link_libraries(${DIR_NAME}
@@ -105,7 +105,7 @@ Document public boundary failure contracts in `targets/<name>/<name>.catalog`.
 
 Catalog entries are reserved strictly for `noexcept` boundary failures caught by `journal::catch_boundary_exception`. Small components typically define a single boundary failure entry, which the compiler deduces automatically. Larger components can define multiple entries in `struct catalog` and select them explicitly via `journal::catalog_exception` and `journal::catch_boundary_exception`.
 
-Declare the closed `struct catalog` in `targets/<name>/<name>/<name>.hpp`:
+Declare the closed `struct catalog` in `targets/<name>/tle/<name>/<name>.hpp`:
 
 ```cpp
 namespace tle::<name> {

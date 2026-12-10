@@ -1,5 +1,5 @@
-#include <tbb_algos/tbb_algos.hpp>
-#include <journal/journal.hpp>
+#include <tle/tbb_algos/tbb_algos.hpp>
+#include <tle/journal/journal.hpp>
 #include <oneapi/tbb/blocked_range.h>
 #include <oneapi/tbb/parallel_for.h>
 #include <oneapi/tbb/parallel_for_each.h>

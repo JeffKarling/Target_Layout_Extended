@@ -10,11 +10,10 @@ include(${CMAKE_BINARY_DIR}/target_compile_options.cmake)
 # Application loop uses C++23 std::views::enumerate
 target_compile_features(${DIR_NAME} PRIVATE cxx_std_23)
 
-target_link_libraries(${DIR_NAME}
-        PRIVATE
-        ${PROJECT_NAME}::database_manager
+target_link_libraries(
+    ${DIR_NAME}
+    PRIVATE
+        ${PROJECT_NAME}::data_package
+        ${PROJECT_NAME}::observability_package
         ${PROJECT_NAME}::tbb_algos
-        ${PROJECT_NAME}::db_export
-        ${PROJECT_NAME}::item_proto
-        ${PROJECT_NAME}::journal
 )

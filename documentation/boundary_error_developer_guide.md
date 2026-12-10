@@ -8,7 +8,7 @@ See [component boundaries and catalogs](component_boundaries.md) for the archite
 
 Internal helpers inside a `.cpp` file should not wrap their logic in `try` or `catch` blocks. Let unexpected exceptions from `std::filesystem`, protobuf, or internal assertions bubble up to the `public` `noexcept` boundary proxy.
 
-```cpp title="targets/database_manager/database_manager.cpp"
+```cpp title="targets/data_package/database_manager/database_manager.cpp"
 auto database_store::open(const std::filesystem::path& db_path) noexcept -> std::optional<database_store> {
     if (db_path.empty()) {
         journal::log(journal::severity::warning, journal::message{"rejected open with empty database path"});
@@ -33,7 +33,7 @@ Inside `load()`, missing or unreadable files clear the state and return `true` w
 
 Each `public` `noexcept` method wraps its call in one `try` block and delegates to `journal::catch_boundary_exception()` inside a single `catch (...)` clause. No public method repeats typed `catch` blocks.
 
-```cpp title="targets/database_manager/database_manager.cpp"
+```cpp title="targets/data_package/database_manager/database_manager.cpp"
 auto database_store::save_to(const std::filesystem::path& path) const noexcept -> bool {
     try {
         if (!detail::is_writable_path(path)) {
@@ -67,9 +67,9 @@ auto database_store::save_to(const std::filesystem::path& path) const noexcept -
 
 ## The centralized Lippincott routine
 
-The single shared Lippincott function in `targets/journal/journal_boundary.cpp` rethrows the active exception once and dispatches every exception type in one place.
+The single shared Lippincott function in `targets/observability_package/journal/journal_boundary.cpp` rethrows the active exception once and dispatches every exception type in one place.
 
-```cpp title="targets/journal/journal_boundary.cpp"
+```cpp title="targets/observability_package/journal/journal_boundary.cpp"
 auto catch_boundary_exception(
     const catalog_entry& default_entry,
     std::source_location location
@@ -146,7 +146,7 @@ Reserve `journal::catalog_exception` and boundary exception translation for genu
 
 Each component declares its boundary failure contracts in a closed `struct catalog` aggregate inside its public header.
 
-```cpp title="targets/database_manager/database_manager/database_manager.hpp"
+```cpp title="targets/data_package/database_manager/tle/database_manager/database_manager.hpp"
 struct catalog {
     journal::catalog_entry k_init_failed{
         .message_id = "4c8a1023e5b94d719f012a34c8b5e101",
@@ -173,7 +173,7 @@ inline constexpr catalog k_catalog{};
 
 Each operational component mirrors its `struct catalog` entries in `targets/<name>/<name>.catalog`.
 
-```text title="targets/database_manager/database_manager.catalog"
+```text title="targets/data_package/database_manager/database_manager.catalog"
 # systemd journald message catalog for component: database_manager
 
 -- 4c8a1023e5b94d719f012a34c8b5e101
@@ -201,7 +201,7 @@ Boundary events store raw 64 bit frame addresses in `RAW_PAYLOAD` rather than pa
 
 ```bash title="Query RAW_PAYLOAD and resolve frame addresses"
 journalctl -g "snapshot \+ trace" -n 1 -o json
-addr2line -e ./build/Clang_Custom_Debug/targets/journal/journalTEST/journalTEST -f -C 0x4058bf 0x4036d6
+addr2line -e ./build/Clang_Custom_Debug/targets/observability_package/journal/journalTEST/journalTEST -f -C 0x4058bf 0x4036d6
 ```
 
 ```json title="systemd-journald JSON record with RAW_PAYLOAD"
@@ -212,4 +212,4 @@ addr2line -e ./build/Clang_Custom_Debug/targets/journal/journalTEST/journalTEST 
 }
 ```
 
-The test `SymbolizesBinaryStacktraceAddressesUsingAddr2line` in `targets/journal/journalTEST/journalTEST.cpp` verifies this workflow end to end, including executable base offset calculation for position independent binaries.
+The test `SymbolizesBinaryStacktraceAddressesUsingAddr2line` in `targets/observability_package/journal/journalTEST/journalTEST.cpp` verifies this workflow end to end, including executable base offset calculation for position independent binaries.

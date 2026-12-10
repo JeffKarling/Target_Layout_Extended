@@ -1,6 +1,6 @@
 # Component boundaries and catalogs
 
-In a system built around physical components, the boundary between components acts as an architectural wall. A component consumer only sees `<name>/<name>.hpp` and links `${PROJECT_NAME}::<name>`. Everything else stays private inside `targets/<name>/`.
+In a system built around physical components, the boundary between components acts as an architectural wall. A component consumer only sees `tle/<name>/<name>.hpp` and links `${PROJECT_NAME}::<name>`. Everything else stays private inside `targets/<name>/`.
 
 **Target Layout Extended** demonstrates two runtime practices at service and subsystem walls. First, unexpected exceptions thrown inside private internals are caught at the `public` `noexcept` boundary proxy. Second, boundary failures and diagnostics are recorded to `systemd-journald` through the internal `journal` library.
 
@@ -36,7 +36,7 @@ Message catalogs are a native feature of `systemd-journald`, not an internal nam
 
 Inside a component `.cpp` file, standard C++ exceptions and throwing standard library or third party calls are often convenient. Allowing exceptions to escape across subsystem boundaries introduces coupling between components.
 
-* **Hidden control flow.** A function signature in `<name>/<name>.hpp` does not declare which exception types its internal implementation or transitive `PRIVATE` dependencies might throw.
+* **Hidden control flow.** A function signature in `tle/<name>/<name>.hpp` does not declare which exception types its internal implementation or transitive `PRIVATE` dependencies might throw.
 * **ABI and compiler flag friction.** Propagating exceptions across boundaries requires uniform unwinding tables and matching exception semantics across linked targets.
 * **Unclear failure ownership.** When an uncaught exception unwinds across multiple components, the context where the boundary contract was violated becomes harder to trace.
 
@@ -48,7 +48,7 @@ When a component links private third party libraries or calls system facilities,
 
 ## The Lippincott function pattern
 
-Writing repetitive `try` and `catch` blocks with multiple `catch` clauses inside every public method creates boilerplate clutter. Instead, **Target Layout Extended** uses a **Lippincott function** provided by `targets/journal/`.
+Writing repetitive `try` and `catch` blocks with multiple `catch` clauses inside every public method creates boilerplate clutter. Instead, **Target Layout Extended** uses a **Lippincott function** provided by `targets/observability_package/journal/`.
 
 A Lippincott function is a centralized exception handling routine called from a single `catch (...)` block at a `noexcept` boundary proxy. Private helpers inside the component omit `try` and `catch` blocks so unexpected faults bubble up naturally. At the public boundary, a single catch all routine delegates to the centralized handler, which rethrows the active exception once, decodes its type, records the catalog event, and returns a clean error status.
 
@@ -56,7 +56,7 @@ Expected domain conditions such as invalid caller inputs or missing optional sta
 
 ## Binary stack traces and offline symbolization
 
-The binary logging architecture in `targets/journal/` separates diagnostic recording from diagnostic symbolization.
+The binary logging architecture in `targets/observability_package/journal/` separates diagnostic recording from diagnostic symbolization.
 
 **Zero symbolization overhead.** The process never inspects symbol tables or DWARF sections while handling errors, and no string allocations take place on the failure path.
 

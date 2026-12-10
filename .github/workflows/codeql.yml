@@ -52,7 +52,7 @@ jobs:
             exit 0
           fi
 
-          NON_DOC_FILES=$(echo "$CHANGED_FILES" | grep -vE '^(documentation/|zensical\.toml$|\.github/workflows/docs\.yml$)|\.md$' || true)
+          NON_DOC_FILES=$(echo "$CHANGED_FILES" | grep -vE '^(documentation/|zensical\.toml$|\.github/workflows/(docs|sync-next)\.yml$)|\.md$' || true)
           if [ -n "$NON_DOC_FILES" ]; then
             echo "code_changed=true" >> "$GITHUB_OUTPUT"
           else
@@ -73,9 +73,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            gcc-14 g++-14 cmake ninja-build \
+            gcc-14 g++-14 ninja-build python3-pip \
             pkg-config protobuf-compiler libprotobuf-dev \
             libtbb-dev libsystemd-dev libgtest-dev git
+          sudo pip3 install --break-system-packages --no-cache-dir "cmake>=4.3"
+          cmake --version
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

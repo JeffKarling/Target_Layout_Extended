@@ -25,9 +25,9 @@ Both public interfaces and private internal helpers must resolve through angle b
 **Public target contracts.** Public headers expose target qualified paths through CMake file sets. All files including tests and downstream consumers must reference them using the target prefix.
 
 ```cpp
-#include <journal/journal.hpp>
-#include <database_manager/database_manager.hpp>
-#include <item_proto/item_proto.pb.h>
+#include <tle/journal/journal.hpp>
+#include <tle/database_manager/database_manager.hpp>
+#include <tle/item_proto/item_proto.pb.h>
 ```
 
 **Private target helpers.** Private helpers colocated with the implementation file reside within the directory registered by CMake `FILE_SET` base paths. They must also be included using angle brackets.
