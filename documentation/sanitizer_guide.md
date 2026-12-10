@@ -65,7 +65,7 @@ Or run a single component's test binary directly after building.
 
 ```bash title="Run an isolated component test under AddressSanitizer"
 cmake --preset Clang_ASan && cmake --build --preset Clang_ASan
-./build/Clang_ASan/targets/database_manager/database_managerTEST/database_managerTEST
+./build/Clang_ASan/targets/data_package/database_manager/database_managerTEST/database_managerTEST
 ```
 
 ## Key sanitizer implementation details

@@ -15,11 +15,11 @@ The `journal` component sits at the base of the project physical dependency grap
 ```mermaid
 flowchart TD
     Client["External Client"] -->|"Transport Payload"| Adapter["Higher Level Adapter"]
-    subgraph AdapterTarget["targets/journal_policy_example or IPC Adapter"]
+    subgraph AdapterTarget["targets/observability_package/journal_policy_example or IPC Adapter"]
         Adapter -->|"Validates candidate"| ValidPolicy["is_valid_policy()"]
         ValidPolicy -->|"Atomically publishes"| ActivatePolicy["activate_policy()"]
     end
-    subgraph CoreJournal["targets/journal"]
+    subgraph CoreJournal["targets/observability_package/journal"]
         ActivatePolicy -->|"Increments generation"| AtomicGen["Atomic Generation Counter"]
         ConsumerThread["Background Consumer Thread"] -->|"Loads generation"| AtomicGen
         ConsumerThread -->|"Filters ring records"| JournaldSink["systemd-journald"]
@@ -30,9 +30,9 @@ The `journal` component implements a strict last caller wins contract. It tracks
 
 ## Pointer free policy and component override reference
 
-The policy API relies on two plain data structures defined in `targets/journal/journal/journal.hpp`.
+The policy API relies on two plain data structures defined in `targets/observability_package/journal/tle/journal/journal.hpp`.
 
-```cpp title="targets/journal/journal/journal.hpp"
+```cpp title="targets/observability_package/journal/tle/journal/journal.hpp"
 // Value based per component override of the debug stride. An empty component name marks an unused slot.
 // The fixed size character array keeps the struct free of pointers so an external control component
 // can fill it directly from a Varlink, D-Bus or HTTP payload without dangling references.
@@ -75,7 +75,7 @@ struct policy {
 
 Higher level adapter components control and inspect logging through five public functions.
 
-```cpp title="targets/journal/journal/journal.hpp public control surface"
+```cpp title="targets/observability_package/journal/tle/journal/journal.hpp public control surface"
 [[nodiscard]] constexpr auto is_valid_policy(const policy& candidate) noexcept -> bool;
 [[nodiscard]] auto activate_policy(const policy& candidate) noexcept -> bool;
 void reset_default_policy() noexcept;
@@ -91,9 +91,9 @@ void reset_default_policy() noexcept;
 
 Signals represent a lightweight control mechanism requiring zero third party libraries. The exact same `journal` calls work inside Varlink, D-Bus, or HTTP REST adapters.
 
-The physical component `targets/journal_policy_example` exemplifies this pattern. It links `PRIVATE ${PROJECT_NAME}::journal` and manages a dedicated listener thread.
+The physical component `targets/observability_package/journal_policy_example` exemplifies this pattern. It links `PRIVATE ${PROJECT_NAME}::journal` and manages a dedicated listener thread.
 
-```cpp title="targets/journal_policy_example/journal_policy_example/journal_policy_example.hpp"
+```cpp title="targets/observability_package/journal_policy_example/tle/journal_policy_example/journal_policy_example.hpp"
 class signal_adapter {
 public:
     [[nodiscard]] static auto default_debug_policy() noexcept -> journal::policy;
@@ -121,7 +121,7 @@ public:
 
 The listener loop runs `sigtimedwait` on a dedicated thread rather than an asynchronous signal handler.
 
-```cpp title="targets/journal_policy_example/journal_policy_example.cpp"
+```cpp title="targets/observability_package/journal_policy_example/journal_policy_example.cpp"
 void signal_adapter::listener_loop(std::stop_token stop_token, journal::policy debug_policy) noexcept {
     sigset_t listen_set{};
     sigemptyset(&listen_set);
@@ -162,7 +162,7 @@ Network microservices often receive runtime policy updates through JSON payloads
 The following pattern illustrates how a network or IPC component decodes key value strings into a validated `journal::policy`.
 
 ```cpp title="Adapting key value fields into runtime journal policies"
-#include <journal/journal.hpp>
+#include <tle/journal/journal.hpp>
 #include <map>
 #include <string>
 

@@ -80,7 +80,7 @@ Complex deduction logic and heavy implementation details belong in private `.cpp
 
 Public headers must never include third party headers or expose third party types.
 
-John Lakos physical component design requires complete insulation between client translation units and private implementation dependencies. Exposing third party types or headers in `<name>/<name>.hpp` forces downstream consumers to inherit transitive compilation dependencies. This causes compilation cascades, leaks implementation details and couples client code to vendor ABIs.
+John Lakos physical component design requires complete insulation between client translation units and private implementation dependencies. Exposing third party types or headers in `tle/<name>/<name>.hpp` forces downstream consumers to inherit transitive compilation dependencies. This causes compilation cascades, leaks implementation details and couples client code to vendor ABIs.
 
 All external dependencies must be wrapped behind standard C++ types such as `std::span`, `std::string_view` or dedicated strong types. External libraries must always be linked `PRIVATE` in `targets/<name>/CMakeLists.txt`.
 
