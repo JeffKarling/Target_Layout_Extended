@@ -1,1 +1,1 @@
-../../Documentation/standards/documentation_and_natural_writing.md
+../../documentation/standards/documentation_and_natural_writing.md

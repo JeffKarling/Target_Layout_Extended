@@ -17,7 +17,7 @@ Before drafting code or scaffolding files, walk through the six foundational dec
 Determine whether the capability belongs inside an existing component or warrants a new component under the physical one name rule. If the responsibility spans both runtime processing and serialization or storage, decide whether to split it into two distinct components.
 
 2. **Dependency graph positioning and library leverage.**
-Map where the component sits in the acyclic dependency graph. Consult `cmake/dependencies.cmake` first to evaluate whether a globally defined third party library already provides the required data structures, algorithms or acceleration routines. Avoid writing redundant internal implementations from scratch when an existing global dependency is available. Ensure all external dependencies link `PRIVATE` in `targets/<name>/CMakeLists.txt`. Public headers must never include third party headers or expose vendor types.
+Map where the component sits in the acyclic dependency graph. Consult `cmake/dependencies.cmake` first to evaluate whether a globally defined third party library already provides the required data structures, algorithms or acceleration routines. Avoid writing redundant internal implementations from scratch when an existing global dependency is available. Ensure all external dependencies link `PRIVATE` in `targets/<name>/CMakeLists.txt`. Follow `.agents/rules/package_grouping_and_boundaries.md` so consumers outside a package link the `SHARED` package target rather than reaching inside for internal `STATIC` components. Public headers must never include third party headers or expose vendor types.
 
 3. **Public boundary contract.**
 Design the interface in `targets/<name>/tle/<name>/<name>.hpp`. Follow Scott Meyers rules from `.agents/rules/meyers_interface_design.md` and ranges guidelines from `.agents/rules/ranges_and_views.md`. Determine if the component is an operational boundary requiring `noexcept` status returns.
@@ -54,8 +54,9 @@ targets/<name>/
 ├── CMakeLists.txt
 ├── <name>.cpp
 ├── <name>.catalog
-├── <name>/
-│   └── <name>.hpp
+├── tle/
+│   └── <name>/
+│       └── <name>.hpp
 ├── <name>TEST/
 │   ├── CMakeLists.txt
 │   └── <name>TEST.cpp
@@ -89,9 +90,9 @@ target_sources(${DIR_NAME}
         ${PROJECT_NAME}/${DIR_NAME}/${DIR_NAME}.hpp
 )
 
-target_link_libraries(${DIR_NAME}
-        PUBLIC
-        ${PROJECT_NAME}::journal
+target_link_libraries(
+    ${DIR_NAME}
+    PUBLIC ${PROJECT_NAME}::observability_package
 )
 
 if(BUILD_TESTING)

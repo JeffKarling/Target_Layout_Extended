@@ -1,1 +1,1 @@
-../../Documentation/standards/override_shared_target_defaults.md
+../../documentation/standards/override_shared_target_defaults.md

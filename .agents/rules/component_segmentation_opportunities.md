@@ -1,1 +1,1 @@
-../../Documentation/standards/component_segmentation_opportunities.md
+../../documentation/standards/component_segmentation_opportunities.md

@@ -1,1 +1,1 @@
-../../Documentation/standards/meyers_interface_design.md
+../../documentation/standards/meyers_interface_design.md
