@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 4.3)
 project(
     tle
     VERSION 1.2.0
+    SPDX_LICENSE "MIT-0"
     DESCRIPTION "Production C++ patterns built on Target Layout"
     HOMEPAGE_URL "https://github.com/JeffKarling/Target_Layout_Extended"
     LANGUAGES CXX
@@ -14,8 +15,6 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
         "Target Layout Extended only supports Linux. Detected platform: ${CMAKE_SYSTEM_NAME}"
     )
 endif()
-
-set(PROJECT_LICENSE "MIT-0")
 
 option(ENABLE_WARNING_AS_ERROR "Treat compiler warnings as errors in debug and analysis builds" OFF)
 option(ENABLE_IPO "Enable link time optimization for release builds" ON)
