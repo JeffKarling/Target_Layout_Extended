@@ -7,14 +7,8 @@ include(${CMAKE_BINARY_DIR}/target_properties.cmake)
 include(${CMAKE_BINARY_DIR}/target_compile_options.cmake)
 
 # Suppress Clang warning from GoogleTest static test registry macros
-target_compile_options(${DIR_NAME} PRIVATE
-        $<$<CXX_COMPILER_ID:Clang>:-Wno-global-constructors>
-)
+target_compile_options(${DIR_NAME} PRIVATE $<$<CXX_COMPILER_ID:Clang>:-Wno-global-constructors>)
 
-target_link_libraries(${DIR_NAME}
-        PRIVATE
-        ${PROJECT_NAME}::${COMPONENT_NAME}
-        PkgConfig::GTEST
-)
+target_link_libraries(${DIR_NAME} PRIVATE ${PROJECT_NAME}::${COMPONENT_NAME} PkgConfig::GTEST)
 
 gtest_discover_tests(${DIR_NAME})

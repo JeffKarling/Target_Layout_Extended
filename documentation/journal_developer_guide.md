@@ -4,11 +4,11 @@ This guide explains how to use `journal` when building a new component under Tar
 
 ## Why a custom logging library was needed
 
-John Lakos formulated physical component design to govern compile time boundaries and dependency hierarchies. Under that model, `<name>/<name>.hpp` defines the static compile time contract.
+John Lakos formulated physical component design to govern compile time boundaries and dependency hierarchies. Under that model, `tle/<name>/<name>.hpp` defines the static compile time contract.
 
 However, classical physical design left operational failure telemetry unaddressed. Traditional applications compensated by sprinkling arbitrary text strings across source files using general purpose logging libraries. This practice leaves systems with no documented failure taxonomy or runtime contracts.
 
-Target Layout Extended resolves this gap through physical symmetry between the component and Linux `systemd-journald`. Every operational component directory pairs `<name>/<name>.hpp` as its static contract with `<name>.catalog` as its runtime operational contract. The header declares strongly typed 128 bit UUID catalog entries inside `struct catalog`. The colocated catalog file documents the exact failure modes and operator runbooks for those identifiers.
+Target Layout Extended resolves this gap through physical symmetry between the component and Linux `systemd-journald`. Every operational component directory pairs `tle/<name>/<name>.hpp` as its static contract with `<name>.catalog` as its runtime operational contract. The header declares strongly typed 128 bit UUID catalog entries inside `struct catalog`. The colocated catalog file documents the exact failure modes and operator runbooks for those identifiers.
 
 When an unhandled exception hits the boundary firewall, `journal` transmits structured fields directly to `systemd-journald`. System operators running `journalctl -x` immediately see the catalog explanations rendered alongside the event.
 
@@ -63,7 +63,7 @@ target_link_libraries(${DIR_NAME}
 Include the public header in your code using angle brackets.
 
 ```cpp title="Include journal public header"
-#include <journal/journal.hpp>
+#include <tle/journal/journal.hpp>
 ```
 
 ## Basic diagnostic logging
@@ -92,7 +92,7 @@ jrn::log(jrn::severity::debug, jrn::message{"Batch size"}, jrn::as_binary_payloa
 
 `journal::severity` is a strongly typed C++ scoped enum whose underlying numerical values `0U` through `7U` map directly to the POSIX `<syslog.h>` constants `LOG_EMERG` through `LOG_DEBUG` and are validated at compile time with static assertions.
 
-```cpp title="targets/journal/journal/journal.hpp"
+```cpp title="targets/observability_package/journal/tle/journal/journal.hpp"
 enum class severity : std::uint8_t {
     emergency = 0U, // LOG_EMERG   (PRIORITY=0)
     alert     = 1U, // LOG_ALERT   (PRIORITY=1)
@@ -141,9 +141,9 @@ Instead of writing custom catch blocks, every component defines a `.catalog` fil
 
 ### Step 1. Define catalog entry in header
 
-Declare the catalog struct in `targets/<name>/<name>/<name>.hpp`.
+Declare the catalog struct in `targets/<name>/tle/<name>/<name>.hpp`.
 
-```cpp title="targets/<name>/<name>/<name>.hpp"
+```cpp title="targets/<name>/tle/<name>/<name>.hpp"
 namespace tle::<name> {
 
     struct catalog {
@@ -217,7 +217,7 @@ By default, `journal` operates in flight recorder mode.
 
 * **Default flight recorder behavior.** High volume `debug` records stay in the 2048 slot ring buffer with zero `systemd-journald` I/O traffic. When a record at or above `lookbehind_trigger` occurs, recent breadcrumbs flush automatically with `LOG_LOOKBEHIND=1` ahead of the fault record.
 * **Public policy control surface.** The public header exposes `journal::policy` and `journal::component_override` alongside five control functions. Use `journal::is_valid_policy` and `journal::activate_policy` to validate and apply candidate configurations. Call `journal::active_policy` and `journal::statistics_snapshot` to inspect state. Call `journal::reset_default_policy` to restore flight recorder defaults.
-* **External adapter capability.** The core logging engine uses a protocol neutral last caller wins contract. External control belongs in higher level adapter components. Applications can use `targets/journal_policy_example` for POSIX signals or dedicated services for Varlink, D-Bus, and HTTP REST.
+* **External adapter capability.** The core logging engine uses a protocol neutral last caller wins contract. External control belongs in higher level adapter components. Applications can use `targets/observability_package/journal_policy_example` for POSIX signals or dedicated services for Varlink, D-Bus, and HTTP REST.
 * **Technical reference link.** See [journal_policy_example.md](journal_policy_example.md) for full struct layouts and adapter component examples.
 
 ```cpp title="Activating a per-component debug microscope policy"
@@ -235,7 +235,7 @@ if (override_entry.has_value()) {
 In unit tests, redirect journal emissions into memory using `journal::detail::set_record_sink`.
 
 ```cpp title="targets/<name>/<name>TEST/<name>TEST.cpp"
-#include <journal/journal.hpp>
+#include <tle/journal/journal.hpp>
 #include <gtest/gtest.h>
 
 TEST(MyComponentTest, VerifiesLogOutput) {

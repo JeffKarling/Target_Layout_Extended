@@ -48,7 +48,7 @@ jobs:
             exit 0
           fi
 
-          NON_DOC_FILES=$(echo "$CHANGED_FILES" | grep -vE '^(documentation/|zensical\.toml$|\.github/workflows/docs\.yml$)|\.md$' || true)
+          NON_DOC_FILES=$(echo "$CHANGED_FILES" | grep -vE '^(documentation/|zensical\.toml$|\.github/workflows/(docs|sync-next)\.yml$)|\.md$' || true)
           if [ -n "$NON_DOC_FILES" ]; then
             echo "code_changed=true" >> "$GITHUB_OUTPUT"
           else
@@ -69,7 +69,7 @@ jobs:
             gcc-c++ clang clang-tools-extra cmake ninja-build ccache \
             pkgconf-pkg-config protobuf-compiler protobuf-devel \
             tbb-devel systemd-devel gtest-devel \
-            iwyu cppcheck graphviz git
+            iwyu cppcheck graphviz git uv
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,6 +78,11 @@ jobs:
         uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
         with:
           key: static-analysis
+
+      - name: Verify CMake formatting with gersemi
+        run: |
+          uv python install 3.14
+          uvx --python 3.14 gersemi --check --diff CMakeLists.txt cmake/ targets/
 
       - name: Verify mandatory angle bracket includes
         run: |

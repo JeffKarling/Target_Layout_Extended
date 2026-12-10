@@ -8,7 +8,7 @@ These standards apply to both human engineers and automated development workflow
 
 ## Core principles
 
-**Physical encapsulation.** Components expose public contracts solely through `<name>/<name>.hpp` headers. Internal implementation details remain private to the translation unit.
+**Physical encapsulation.** Components expose public contracts solely through `tle/<name>/<name>.hpp` headers. Internal implementation details remain private to the translation unit.
 
 **Scott Meyers interface design.** Interfaces should be easy to use correctly and hard to use incorrectly. APIs rely on strong typing, explicit conversions and resource safety through RAII.
 

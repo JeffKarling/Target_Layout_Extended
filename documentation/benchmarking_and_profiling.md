@@ -2,7 +2,7 @@
 
 Monolithic performance profiling mixes algorithmic hot loops with startup routines, filesystem I/O and process teardown. Isolating the hot path in a large codebase often requires invasive source annotations such as Intel VTune ITT markers or Valgrind macros.
 
-When software is decomposed into Lakos physical components, source instrumentation becomes unnecessary. Every component has a narrow dependency graph and a self contained interface. Its hot path can be measured in isolation through a colocated benchmark in `<name>BENCH/` using hardware performance counters from `targets/perf_scope/` and objective hardware regression checks in `baseline.json`.
+When software is decomposed into Lakos physical components, source instrumentation becomes unnecessary. Every component has a narrow dependency graph and a self contained interface. Its hot path can be measured in isolation through a colocated benchmark in `<name>BENCH/` using hardware performance counters from `targets/observability_package/perf_scope/` and objective hardware regression checks in `baseline.json`.
 
 For CMake wiring, `perf_scope` C++ examples, and `perf` commands, see [benchmarking and perf_scope developer guide](benchmarking_developer_guide.md).
 
@@ -54,7 +54,7 @@ Registering `<name>BENCH` with `add_test()` executes the benchmark during `ctest
 
 * **Complementary contract coverage.** Unit tests under `<name>TEST/` validate input boundaries, exception translation and functional invariants. Benchmarks under `<name>BENCH/` validate hardware efficiency, instruction budgets and cycle counts.
 * **Continuous stress and sanitizer gates.** Running `ctest` under sanitizers like `Clang_ASan` or `Clang_TSan` exercises the component under sustained multi iteration load.
-* **Immunity to interface drift.** Because both targets act as pure consumers linking only `<name>/<name>.hpp`, breaking contract modifications immediately break compilation across tests and benchmarks.
+* **Immunity to interface drift.** Because both targets act as pure consumers linking only `tle/<name>/<name>.hpp`, breaking contract modifications immediately break compilation across tests and benchmarks.
 
 ## Birth baseline and minimal stopping directives
 

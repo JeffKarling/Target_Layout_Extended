@@ -6,23 +6,16 @@ add_library(${PROJECT_NAME}::${DIR_NAME} ALIAS ${DIR_NAME})
 include(${CMAKE_BINARY_DIR}/target_properties.cmake)
 include(${CMAKE_BINARY_DIR}/target_compile_options.cmake)
 
-target_sources(${DIR_NAME}
-        PRIVATE
-        ${DIR_NAME}.cpp
-
-        PUBLIC
-        FILE_SET ${DIR_NAME}
-        TYPE HEADERS
-        FILES
-        ${DIR_NAME}/${DIR_NAME}.hpp
+target_sources(
+    ${DIR_NAME}
+    PRIVATE ${DIR_NAME}.cpp
+    PUBLIC FILE_SET ${DIR_NAME} TYPE HEADERS FILES ${PROJECT_NAME}/${DIR_NAME}/${DIR_NAME}.hpp
 )
 
-target_link_libraries(${DIR_NAME}
-        PUBLIC
-        ${PROJECT_NAME}::journal
-
-        PRIVATE
-        PkgConfig::tbb
+target_link_libraries(
+    ${DIR_NAME}
+    PUBLIC ${PROJECT_NAME}::observability_package
+    PRIVATE PkgConfig::tbb
 )
 
 if(BUILD_TESTING)

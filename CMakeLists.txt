@@ -1,11 +1,19 @@
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 4.3)
 
-project(target_layout_extended
-        VERSION 1.2.0
-        DESCRIPTION "Production C++ patterns built on Target Layout"
-        HOMEPAGE_URL "https://github.com/JeffKarling/Target_Layout_Extended"
-        LANGUAGES CXX
+project(
+    tle
+    VERSION 1.2.0
+    DESCRIPTION "Production C++ patterns built on Target Layout"
+    HOMEPAGE_URL "https://github.com/JeffKarling/Target_Layout_Extended"
+    LANGUAGES CXX
 )
+
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(
+        FATAL_ERROR
+        "Target Layout Extended only supports Linux. Detected platform: ${CMAKE_SYSTEM_NAME}"
+    )
+endif()
 
 set(PROJECT_LICENSE "MIT-0")
 
@@ -18,10 +26,12 @@ option(BUILD_TESTING "Build unit tests and component benchmarks" ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # For Editor Integration (like VS Code), the build system needs access to compile_commands.json.
-file(CREATE_LINK
+file(
+    CREATE_LINK
         "${CMAKE_BINARY_DIR}/compile_commands.json"
         "${CMAKE_SOURCE_DIR}/compile_commands.json"
-        SYMBOLIC COPY_ON_ERROR
+    SYMBOLIC
+    COPY_ON_ERROR
 )
 
 find_program(CCACHE_PROGRAM ccache)
