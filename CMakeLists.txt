@@ -44,13 +44,10 @@ if(CMAKE_BUILD_TYPE MATCHES ".*Tidy.*")
     set(BUILD_TESTING OFF CACHE BOOL "Build unit tests and component benchmarks" FORCE)
 endif()
 
-if(BUILD_TESTING)
-    enable_testing()
-endif()
-
 add_subdirectory(cmake)
 
 if(BUILD_TESTING)
+    enable_testing()
     set(CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE PRE_TEST)
     include(GoogleTest)
 endif()

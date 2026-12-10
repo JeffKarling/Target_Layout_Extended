@@ -31,6 +31,7 @@ nav = [
         { "Boundary exceptions and catalogs" = "standards/boundary_exceptions_and_catalog_logging.md" },
         { "Generous structured logging" = "standards/generous_structured_logging.md" },
         { "Component segmentation" = "standards/component_segmentation_opportunities.md" },
+        { "Package grouping and boundaries" = "standards/package_grouping_and_boundaries.md" },
         { "Shared target overrides" = "standards/override_shared_target_defaults.md" },
         { "Mandatory test updates" = "standards/mandatory_test_updates.md" },
         { "Mandatory benchmark verification" = "standards/mandatory_benchmark_verification.md" },

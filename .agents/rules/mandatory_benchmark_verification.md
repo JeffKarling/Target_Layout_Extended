@@ -1,1 +1,1 @@
-../../Documentation/standards/mandatory_benchmark_verification.md
+../../documentation/standards/mandatory_benchmark_verification.md

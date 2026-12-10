@@ -1,1 +1,1 @@
-../../Documentation/standards/generous_structured_logging.md
+../../documentation/standards/generous_structured_logging.md

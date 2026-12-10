@@ -1,1 +1,1 @@
-../../Documentation/standards/mandatory_test_updates.md
+../../documentation/standards/mandatory_test_updates.md

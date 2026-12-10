@@ -1,1 +1,1 @@
-../../Documentation/standards/boundary_exceptions_and_catalog_logging.md
+../../documentation/standards/boundary_exceptions_and_catalog_logging.md
