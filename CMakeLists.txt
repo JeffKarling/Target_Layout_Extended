@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 4.3)
 
 project(
     tle
-    VERSION 1.2.0
+    VERSION 1.3.0
     SPDX_LICENSE "MIT-0"
     DESCRIPTION "Production C++ patterns built on Target Layout"
     HOMEPAGE_URL "https://github.com/JeffKarling/Target_Layout_Extended"
@@ -46,6 +46,13 @@ endif()
 
 add_subdirectory(cmake)
 
+include(GNUInstallDirs)
+set(TLE_INSTALL_CATALOGDIR
+    "lib/systemd/catalog"
+    CACHE STRING
+    "Install directory for systemd journald message catalogs relative to CMAKE_INSTALL_PREFIX"
+)
+
 if(BUILD_TESTING)
     enable_testing()
     set(CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE PRE_TEST)
@@ -54,3 +61,5 @@ endif()
 
 # Every directory under targets/ is one physical component, which is one CMake target.
 add_subdirectory(targets)
+
+include(cmake/packaging.cmake)

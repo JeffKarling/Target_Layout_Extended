@@ -193,7 +193,7 @@ jobs:
           dnf install -y \
             gcc-c++ clang compiler-rt cmake ninja-build ccache \
             pkgconf-pkg-config protobuf-compiler protobuf-devel \
-            tbb-devel systemd-devel gtest-devel graphviz git
+            tbb-devel systemd-devel gtest-devel graphviz rpm-build git
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -215,6 +215,43 @@ jobs:
           cmake --preset GNU_Custom_Release
           cmake --build --preset GNU_Custom_Release --target graphviz
           cmake --build --preset GNU_Custom_Release --target tbb_algosBENCH_run
+
+      - name: Verify release install, RPATH resolution, and CPack packages
+        run: |
+          cmake --preset GNU_Default_Release
+          cmake --build --preset GNU_Default_Release
+          rm -rf build/GNU_Default_Release/staging
+          cmake --install build/GNU_Default_Release --prefix build/GNU_Default_Release/staging
+          readelf -d build/GNU_Default_Release/staging/bin/app | grep -F '$ORIGIN/../'
+          build/GNU_Default_Release/staging/bin/app
+          cpack --preset GNU_Default_Release_Package
+
+          TGZ_FILE=$(ls build/GNU_Default_Release/packages/*.tar.gz)
+          RPM_FILE=$(ls build/GNU_Default_Release/packages/*.rpm)
+
+          TGZ_LIST=$(tar -tzf "$TGZ_FILE")
+          echo "$TGZ_LIST"
+          echo "$TGZ_LIST" | grep -q 'bin/app$'
+          echo "$TGZ_LIST" | grep -q 'libdata_package\.so\.1$'
+          echo "$TGZ_LIST" | grep -q 'libobservability_package\.so\.1$'
+          echo "$TGZ_LIST" | grep -q 'tle-journal\.catalog$'
+          echo "$TGZ_LIST" | grep -q 'LICENSE$'
+          if echo "$TGZ_LIST" | grep -E '\.(hpp|h|a)$|\.so$'; then
+            echo "Error: leaked development artifacts found in TGZ package."
+            exit 1
+          fi
+
+          RPM_LIST=$(rpm -qlp "$RPM_FILE")
+          echo "$RPM_LIST"
+          echo "$RPM_LIST" | grep -q '/usr/bin/app$'
+          echo "$RPM_LIST" | grep -q 'libdata_package\.so\.1$'
+          echo "$RPM_LIST" | grep -q 'libobservability_package\.so\.1$'
+          echo "$RPM_LIST" | grep -q '/usr/lib/systemd/catalog/tle-journal\.catalog$'
+          echo "$RPM_LIST" | grep -q '/usr/share/doc/tle/LICENSE$'
+          if echo "$RPM_LIST" | grep -E '\.(hpp|h|a)$|\.so$'; then
+            echo "Error: leaked development artifacts found in RPM package."
+            exit 1
+          fi
 
       - name: Upload architecture diagram and benchmark artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

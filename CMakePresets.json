@@ -519,5 +519,27 @@
         { "type": "test", "name": "Clang_LSan_Test" }
       ]
     }
+  ],
+  "packagePresets": [
+    {
+      "name": "GNU_Default_Release_Package",
+      "displayName": "GNU Default Release Package",
+      "configurePreset": "GNU_Default_Release"
+    },
+    {
+      "name": "GNU_Custom_Release_Package",
+      "displayName": "GNU Custom Release Package",
+      "configurePreset": "GNU_Custom_Release"
+    },
+    {
+      "name": "Clang_Default_Release_Package",
+      "displayName": "Clang Default Release Package",
+      "configurePreset": "Clang_Default_Release"
+    },
+    {
+      "name": "Clang_Custom_Release_Package",
+      "displayName": "Clang Custom Release Package",
+      "configurePreset": "Clang_Custom_Release"
+    }
   ]
 }

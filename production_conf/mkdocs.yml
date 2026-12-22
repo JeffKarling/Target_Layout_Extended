@@ -61,6 +61,7 @@ nav:
   - Benchmarking and hardware performance baselines: benchmarking_and_profiling.md
   - Journal performance comparison: journal_performance_comparison.md
   - Presets and multi compiler workflow: presets_and_compilers.md
+  - Install and packaging: install_and_packaging.md
   - Static analysis and deep debug: static_analysis_and_debug.md
   - Runtime sanitizers: sanitizer_guide.md
   - Engineering standards:
