@@ -47,3 +47,11 @@ set_target_properties(
         CXX_EXTENSIONS OFF
         OPTIMIZE_DEPENDENCIES ON
 )
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${DIR_NAME}.catalog")
+    install(
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/${DIR_NAME}.catalog"
+        DESTINATION "${TLE_INSTALL_CATALOGDIR}"
+        RENAME "${PROJECT_NAME}-${DIR_NAME}.catalog"
+    )
+endif()

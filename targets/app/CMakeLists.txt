@@ -17,3 +17,10 @@ target_link_libraries(
         ${PROJECT_NAME}::observability_package
         ${PROJECT_NAME}::tbb_algos
 )
+
+set_target_properties(
+    ${DIR_NAME}
+    PROPERTIES INSTALL_RPATH "\$ORIGIN/../${CMAKE_INSTALL_LIBDIR}/${PROJECT_NAME}"
+)
+
+install(TARGETS ${DIR_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
