@@ -1,15 +1,10 @@
 cmake_path(GET CMAKE_CURRENT_LIST_DIR FILENAME DIR_NAME)
 
-set(PACKAGE_TARGETS "")
-file(GLOB COMPONENT_DIRS LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*")
-list(SORT COMPONENT_DIRS)
-foreach(DIR ${COMPONENT_DIRS})
-    if(IS_DIRECTORY "${DIR}" AND EXISTS "${DIR}/CMakeLists.txt")
-        add_subdirectory("${DIR}")
-        cmake_path(GET DIR FILENAME COMP_NAME)
-        list(APPEND PACKAGE_TARGETS "${PROJECT_NAME}::${COMP_NAME}")
-    endif()
-endforeach()
+set(PACKAGE_TARGETS
+    ${PROJECT_NAME}::database_manager
+    ${PROJECT_NAME}::db_export
+    ${PROJECT_NAME}::item_proto
+)
 
 set(PACKAGE_ANCHOR "${CMAKE_CURRENT_BINARY_DIR}/${DIR_NAME}_anchor.cpp")
 if(NOT EXISTS "${PACKAGE_ANCHOR}")

@@ -22,4 +22,4 @@ These standards apply to both human engineers and automated development workflow
 
 **Portable multi versioning.** Algorithms running coarse compute bound loops over contiguous spans evaluate `target_clones`. Monolithic static binaries deliver hardware accelerated SIMD throughput on modern processors while retaining baseline x86-64 compatibility.
 
-**Package grouping and boundaries.** Cohesive subsystems can be grouped into `*_package/` folders wrapped by a `SHARED` package target while keeping internal components as isolated `STATIC` libraries. External consumers always link the package target rather than reaching inside to internal static archives.
+**Package grouping and boundaries.** Pure router folders organize cohesive subsystems while dedicated leaf `SHARED` package targets wrap internal `STATIC` libraries. External consumers always link the package target rather than reaching inside to internal static archives.

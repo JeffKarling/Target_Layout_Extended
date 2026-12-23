@@ -10,7 +10,7 @@
 
 namespace tle::database_manager {
 
-    // Public catalog IDs documented in targets/data_package/database_manager/database_manager.catalog.
+    // Public catalog IDs documented in targets/data/database_manager/database_manager.catalog.
     struct catalog {
         journal::catalog_entry k_init_failed{
             .message_id = "4c8a1023e5b94d719f012a34c8b5e101",

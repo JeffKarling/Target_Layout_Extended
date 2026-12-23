@@ -1,6 +1,7 @@
-# Auto-register components: every subdirectory here is one physical component and one CMake target.
-# Adding a component never requires editing this file or the root CMakeLists.txt.
+# Auto-register subdirectories: leaf directories declare one CMake target; container directories route further.
+# Adding a component or router folder never requires editing parent CMakeLists.txt files.
 file(GLOB COMPONENT_DIRS LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*")
+list(SORT COMPONENT_DIRS)
 foreach(DIR ${COMPONENT_DIRS})
     if(IS_DIRECTORY "${DIR}" AND EXISTS "${DIR}/CMakeLists.txt")
         add_subdirectory("${DIR}")

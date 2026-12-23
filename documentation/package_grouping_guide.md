@@ -2,7 +2,7 @@
 
 Target Layout keeps one physical component per directory and one `STATIC` CMake target per component. That granularity enforces strict compiler boundaries and levelization during development. When a codebase grows to hundreds of components, you can group cohesive components into packages without giving up internal component isolation.
 
-This repository is small enough to stay flat in real life. It intentionally applies package grouping under `targets/data_package/` and `targets/observability_package/` as a live educational example showing how to solve larger project growth pains in production CMake.
+This repository is small enough to stay flat in real life. It intentionally organizes components under `targets/data/` and `targets/observability/` with dedicated leaf package targets `data_package` and `observability_package` as a live educational example.
 
 ## Application repositories versus library repositories
 
@@ -56,44 +56,59 @@ targets/
 ├── CMakeLists.txt
 ├── app/
 ├── tbb_algos/
-├── data_package/
+├── data/
 │   ├── CMakeLists.txt
+│   ├── data_package/
+│   │   └── CMakeLists.txt
 │   ├── database_manager/
 │   ├── db_export/
 │   └── item_proto/
-└── observability_package/
+└── observability/
     ├── CMakeLists.txt
+    ├── observability_package/
+    │   └── CMakeLists.txt
     ├── journal/
     ├── journal_policy_example/
     └── perf_scope/
 ```
 
-* **`targets/observability_package/`.** Wraps `journal`, `perf_scope`, and `journal_policy_example` into `libobservability_package.so`. Because both `data_package` and `app` depend on `journal`, making this foundational package `SHARED` demonstrates the shared dependency rule in real code and prevents duplicate static ring buffer state.
-* **`targets/data_package/`.** Wraps `database_manager`, `db_export`, and `item_proto` into `libdata_package.so`. Its internal components link `PUBLIC ${PROJECT_NAME}::observability_package` across the package boundary while linking internal `item_proto` directly as `STATIC`.
-* **`targets/tbb_algos/` and `targets/app/`.** Remain standalone top level components to show that you only group components when cohesion justifies a package, and that `app` stays strictly at the top of the dependency graph.
+* **`targets/observability/` and `observability_package`.** The router registers `journal`, `perf_scope`, `journal_policy_example`, and the leaf package target `observability_package`. That `SHARED` target wraps the three components into `libobservability_package.so` so both `data_package` and `app` share one ring buffer instance.
+* **`targets/data/` and `data_package`.** The router registers `database_manager`, `db_export`, `item_proto`, and the leaf package target `data_package`. That `SHARED` target wraps the three components into `libdata_package.so`. Its internal components link `PUBLIC ${PROJECT_NAME}::observability_package` across the package boundary while linking internal `item_proto` directly as `STATIC`.
+* **`targets/tbb_algos/` and `targets/app/`.** Remain standalone top level components to show that you only group components when cohesion justifies a package. `app` stays strictly at the top of the dependency graph.
 
-Because `targets/CMakeLists.txt` discovers every subdirectory containing a `CMakeLists.txt`, adding a package folder registers it automatically without editing `targets/CMakeLists.txt` or the root `CMakeLists.txt`.
+Every router `CMakeLists.txt` simply discovers and registers child subdirectories. Adding a component or moving it between flat and nested router folders requires zero edits to `#include` directives or `target_link_libraries` calls.
 
-## Step 1 Auto register components and collect targets
+## Step 1 Keep router files single purpose
 
-Inside `targets/data_package/CMakeLists.txt`, reuse the same directory glob loop to register every internal component. Because every directory name matches its component target name under the one name rule, CMake collects the component aliases automatically.
+Router directories exist purely for navigation and never declare library targets. `targets/CMakeLists.txt`, `targets/data/CMakeLists.txt`, and `targets/observability/CMakeLists.txt` share the exact same content.
 
-```cmake title="targets/data_package/CMakeLists.txt discovery loop"
-cmake_path(GET CMAKE_CURRENT_LIST_DIR FILENAME DIR_NAME)
-
-set(PACKAGE_TARGETS "")
+```cmake title="targets/data/CMakeLists.txt"
+# Auto-register subdirectories: leaf directories declare one CMake target; container directories route further.
+# Adding a component or router folder never requires editing parent CMakeLists.txt files.
 file(GLOB COMPONENT_DIRS LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*")
 list(SORT COMPONENT_DIRS)
 foreach(DIR ${COMPONENT_DIRS})
     if(IS_DIRECTORY "${DIR}" AND EXISTS "${DIR}/CMakeLists.txt")
         add_subdirectory("${DIR}")
-        cmake_path(GET DIR FILENAME COMP_NAME)
-        list(APPEND PACKAGE_TARGETS "${PROJECT_NAME}::${COMP_NAME}")
     endif()
 endforeach()
 ```
 
-## Step 2 Define the master package target
+Folder hierarchy and library grouping stay completely decoupled. As long as every leaf target directory keeps a globally unique name, CMake resolves sibling targets and `ALIAS` names at generate time regardless of traversal order or nesting depth.
+
+## Step 2 Define the leaf package target
+
+Place the package target inside its own leaf directory such as `targets/data/data_package/CMakeLists.txt`. Declare `PACKAGE_TARGETS` explicitly so internal helpers or tools inside the same router folder are never swept into the shared library accidentally.
+
+```cmake title="targets/data/data_package/CMakeLists.txt target list"
+cmake_path(GET CMAKE_CURRENT_LIST_DIR FILENAME DIR_NAME)
+
+set(PACKAGE_TARGETS
+    ${PROJECT_NAME}::database_manager
+    ${PROJECT_NAME}::db_export
+    ${PROJECT_NAME}::item_proto
+)
+```
 
 Choose Option 1 or Option 2 based on the tradeoffs above.
 
@@ -110,7 +125,7 @@ target_link_libraries(${DIR_NAME} INTERFACE ${PACKAGE_TARGETS})
 
 Because the `SHARED` target has no component `.cpp` files of its own, generate a tiny anchor file in `${CMAKE_CURRENT_BINARY_DIR}` and link the internal `STATIC` targets with `$<LINK_LIBRARY:WHOLE_ARCHIVE,...>` so the linker retains all object files. Re-export the internal `INTERFACE_INCLUDE_DIRECTORIES` and any `PUBLIC` dependencies so downstream consumers can include the component headers.
 
-```cmake title="targets/data_package/CMakeLists.txt"
+```cmake title="targets/data/data_package/CMakeLists.txt"
 set(PACKAGE_ANCHOR "${CMAKE_CURRENT_BINARY_DIR}/${DIR_NAME}_anchor.cpp")
 if(NOT EXISTS "${PACKAGE_ANCHOR}")
     file(WRITE "${PACKAGE_ANCHOR}" "// Anchor translation unit for ${DIR_NAME} shared library.\n")
@@ -172,4 +187,4 @@ endforeach()
 
 ## What stays unchanged inside the package
 
-Moving components into a package folder does not relax any component rules. Internal components remain `STATIC` libraries, still use `#include <tle/<name>/<name>.hpp>`, keep dependencies `PRIVATE` whenever possible, and own their colocated `<name>TEST/` and `<name>BENCH/` targets. Even `tle::journal::extract_component` unwraps `*_package/` folders automatically so runtime logs still attribute every record to its physical component.
+Moving components into a router folder does not relax any component rules. Internal components remain `STATIC` libraries, still use `#include <tle/<name>/<name>.hpp>`, keep dependencies `PRIVATE` whenever possible, and own their colocated `<name>TEST/` and `<name>BENCH/` targets. `tle::journal::extract_component` reads the leaf component directory at any nesting depth so runtime logs attribute every record to its physical component without requiring a `_package` folder suffix.

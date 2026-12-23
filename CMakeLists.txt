@@ -59,7 +59,7 @@ if(BUILD_TESTING)
     include(GoogleTest)
 endif()
 
-# Every directory under targets/ is one physical component, which is one CMake target.
+# Every leaf directory under targets/ is one CMake target; container directories route further.
 add_subdirectory(targets)
 
 include(cmake/packaging.cmake)
