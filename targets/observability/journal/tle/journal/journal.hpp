@@ -154,7 +154,7 @@ namespace tle::journal {
     }
 
     namespace detail {
-        [[nodiscard]] constexpr auto next_path_segment(
+        [[nodiscard]] constexpr auto next_raw_segment(
             std::string_view file_path,
             std::size_t& pos
         ) noexcept -> std::string_view {
@@ -166,9 +166,7 @@ namespace tle::journal {
             }
             auto const sep = file_path.find_first_of("/\\", pos);
             if (sep == std::string_view::npos) {
-                auto const dot = file_path.rfind('.');
-                auto const len = (dot != std::string_view::npos && dot > pos) ? (dot - pos) : (file_path.size() - pos);
-                auto const segment = file_path.substr(pos, len);
+                auto const segment = file_path.substr(pos);
                 pos = file_path.size();
                 return segment;
             }
@@ -176,10 +174,19 @@ namespace tle::journal {
             pos = sep + 1U;
             return segment;
         }
+
+        [[nodiscard]] constexpr auto strip_extension(std::string_view segment) noexcept -> std::string_view {
+            auto const dot = segment.rfind('.');
+            if (dot != std::string_view::npos && dot > 0U) {
+                return segment.substr(0U, dot);
+            }
+            return segment;
+        }
     } // namespace detail
 
-    // Extracts the component name from a file path under the physical one name rule.
-    // Supports custom root directory markers, package subfolders, Windows backslashes, legacy prefixes, and safe fallbacks.
+    // Extracts the leaf component name from a file path under the physical one name rule.
+    // Works at any router folder nesting depth without requiring specific grouping folder suffixes.
+    // Unwraps colocated <name>TEST and <name>BENCH directories back to their owning component.
     [[nodiscard]] constexpr auto extract_component(
         std::string_view file_path,
         std::string_view marker = "targets/"
@@ -206,19 +213,32 @@ namespace tle::journal {
         }
 
         auto start = pos + marker_len;
-        auto const result = detail::next_path_segment(file_path, start);
-        if (result.empty()) {
-            return "unknown";
+        std::string_view grandparent{};
+        std::string_view parent{};
+        std::string_view current{};
+        while (true) {
+            auto const segment = detail::next_raw_segment(file_path, start);
+            if (segment.empty()) {
+                break;
+            }
+            grandparent = parent;
+            parent = current;
+            current = segment;
         }
 
-        // Unwrap package grouping folders so logs still attribute to the physical component.
-        if (result.ends_with("_package")) {
-            auto const nested = detail::next_path_segment(file_path, start);
-            if (!nested.empty()) {
-                return nested;
+        if (current.empty()) {
+            return "unknown";
+        }
+        if (parent.empty()) {
+            return detail::strip_extension(current);
+        }
+        if (!grandparent.empty() && parent.starts_with(grandparent)) {
+            auto const suffix = parent.substr(grandparent.size());
+            if (suffix == "TEST" || suffix == "BENCH") {
+                return grandparent;
             }
         }
-        return result;
+        return parent;
     }
 
     // Capacity of the preallocated flight recorder ring in records. Must stay a power of two.

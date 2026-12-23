@@ -92,7 +92,7 @@ jrn::log(jrn::severity::debug, jrn::message{"Batch size"}, jrn::as_binary_payloa
 
 `journal::severity` is a strongly typed C++ scoped enum whose underlying numerical values `0U` through `7U` map directly to the POSIX `<syslog.h>` constants `LOG_EMERG` through `LOG_DEBUG` and are validated at compile time with static assertions.
 
-```cpp title="targets/observability_package/journal/tle/journal/journal.hpp"
+```cpp title="targets/observability/journal/tle/journal/journal.hpp"
 enum class severity : std::uint8_t {
     emergency = 0U, // LOG_EMERG   (PRIORITY=0)
     alert     = 1U, // LOG_ALERT   (PRIORITY=1)
@@ -217,7 +217,7 @@ By default, `journal` operates in flight recorder mode.
 
 * **Default flight recorder behavior.** High volume `debug` records stay in the 2048 slot ring buffer with zero `systemd-journald` I/O traffic. When a record at or above `lookbehind_trigger` occurs, recent breadcrumbs flush automatically with `LOG_LOOKBEHIND=1` ahead of the fault record.
 * **Public policy control surface.** The public header exposes `journal::policy` and `journal::component_override` alongside five control functions. Use `journal::is_valid_policy` and `journal::activate_policy` to validate and apply candidate configurations. Call `journal::active_policy` and `journal::statistics_snapshot` to inspect state. Call `journal::reset_default_policy` to restore flight recorder defaults.
-* **External adapter capability.** The core logging engine uses a protocol neutral last caller wins contract. External control belongs in higher level adapter components. Applications can use `targets/observability_package/journal_policy_example` for POSIX signals or dedicated services for Varlink, D-Bus, and HTTP REST.
+* **External adapter capability.** The core logging engine uses a protocol neutral last caller wins contract. External control belongs in higher level adapter components. Applications can use `targets/observability/journal_policy_example` for POSIX signals or dedicated services for Varlink, D-Bus, and HTTP REST.
 * **Technical reference link.** See [journal_policy_example.md](journal_policy_example.md) for full struct layouts and adapter component examples.
 
 ```cpp title="Activating a per-component debug microscope policy"

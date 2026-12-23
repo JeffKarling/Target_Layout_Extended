@@ -48,7 +48,7 @@ When a component links private third party libraries or calls system facilities,
 
 ## The Lippincott function pattern
 
-Writing repetitive `try` and `catch` blocks with multiple `catch` clauses inside every public method creates boilerplate clutter. Instead, **Target Layout Extended** uses a **Lippincott function** provided by `targets/observability_package/journal/`.
+Writing repetitive `try` and `catch` blocks with multiple `catch` clauses inside every public method creates boilerplate clutter. Instead, **Target Layout Extended** uses a **Lippincott function** provided by `targets/observability/journal/`.
 
 A Lippincott function is a centralized exception handling routine called from a single `catch (...)` block at a `noexcept` boundary proxy. Private helpers inside the component omit `try` and `catch` blocks so unexpected faults bubble up naturally. At the public boundary, a single catch all routine delegates to the centralized handler, which rethrows the active exception once, decodes its type, records the catalog event, and returns a clean error status.
 
@@ -56,7 +56,7 @@ Expected domain conditions such as invalid caller inputs or missing optional sta
 
 ## Binary stack traces and offline symbolization
 
-The binary logging architecture in `targets/observability_package/journal/` separates diagnostic recording from diagnostic symbolization.
+The binary logging architecture in `targets/observability/journal/` separates diagnostic recording from diagnostic symbolization.
 
 **Zero symbolization overhead.** The process never inspects symbol tables or DWARF sections while handling errors, and no string allocations take place on the failure path.
 

@@ -208,6 +208,29 @@ static_assert(
 // Compile-time verification of extract_component
 static_assert(jrn::extract_component("/home/user/project/targets/app/app.cpp") == "app");
 static_assert(
+    jrn::extract_component("/home/user/project/targets/data/database_manager/database_helper.cpp") ==
+    "database_manager"
+);
+static_assert(
+    jrn::extract_component("./targets/observability/journal/journalTEST/journalTEST.cpp") == "journal"
+);
+static_assert(
+    jrn::extract_component("/home/user/project/targets/observability/journal/tle/journal/journal.hpp") ==
+    "journal"
+);
+static_assert(
+    jrn::extract_component("/home/user/project/targets/tbb_algos/tbb_algosBENCH/tbb_algosBENCH.cpp") ==
+    "tbb_algos"
+);
+static_assert(
+    jrn::extract_component("/home/user/project/targets/plugins/reverb/reverb_dsp/reverb_dsp.cpp") ==
+    "reverb_dsp"
+);
+static_assert(
+    jrn::extract_component("/home/user/project/targets/plugins/reverb/reverb_dsp/reverb_dspTEST/reverb_dspTEST.cpp") ==
+    "reverb_dsp"
+);
+static_assert(
     jrn::extract_component("/home/user/project/targets/data_package/database_manager/database_helper.cpp") ==
     "database_manager"
 );
@@ -242,6 +265,31 @@ TEST(JournalTest, MultiEntryCatalogBoundarySelectsThrownCatalogExceptionAndPreUn
 TEST(JournalTest, ExtractsComponentNameFromPaths) {
     EXPECT_EQ(jrn::extract_component("/home/user/project/targets/app/app.cpp"), "app");
     EXPECT_EQ(jrn::extract_component("targets/database_manager/database_helper.cpp"), "database_manager");
+    EXPECT_EQ(
+        jrn::extract_component("/home/user/project/targets/data/database_manager/database_helper.cpp"),
+        "database_manager"
+    );
+    EXPECT_EQ(
+        jrn::extract_component("./targets/observability/journal/journalTEST/journalTEST.cpp"), "journal"
+    );
+    EXPECT_EQ(
+        jrn::extract_component("/home/user/project/targets/observability/journal/tle/journal/journal.hpp"),
+        "journal"
+    );
+    EXPECT_EQ(
+        jrn::extract_component("/home/user/project/targets/tbb_algos/tbb_algosBENCH/tbb_algosBENCH.cpp"),
+        "tbb_algos"
+    );
+    EXPECT_EQ(
+        jrn::extract_component("/home/user/project/targets/plugins/reverb/reverb_dsp/reverb_dsp.cpp"),
+        "reverb_dsp"
+    );
+    EXPECT_EQ(
+        jrn::extract_component(
+            "/home/user/project/targets/plugins/reverb/reverb_dsp/reverb_dspTEST/reverb_dspTEST.cpp"
+        ),
+        "reverb_dsp"
+    );
     EXPECT_EQ(
         jrn::extract_component("targets/data_package/database_manager/database_helper.cpp"), "database_manager"
     );

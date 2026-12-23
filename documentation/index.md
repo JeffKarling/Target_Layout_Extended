@@ -18,7 +18,7 @@ A flat directory of components works well for small and medium repositories, but
 
 **Application versus library repositories.** Mixing a production executable and a reusable library SDK inside one release unit is discouraged in production because applications and libraries have different lifecycles and stability contracts. For educational maintainability, this repository models a single **production executable** rather than maintaining two separate repositories. Every physical design rule, one name convention, and package grouping technique shown here applies identically when building a standalone library repository.
 
-Even though this repository is small, it groups components into `targets/data_package/` and `targets/observability_package/` as a live working example of how packages solve growth pains in large codebases. See [grouping components into packages](package_grouping_guide.md) for the practical CMake patterns and tradeoffs.
+Even though this repository is small, it organizes components under `targets/data/` and `targets/observability/` with dedicated leaf package targets `data_package` and `observability_package`. See [grouping components into packages](package_grouping_guide.md) for the practical CMake patterns and tradeoffs.
 
 ## Prerequisites
 
@@ -30,12 +30,14 @@ This guide details the infrastructure required for production Linux engineering.
 
 ## Anatomy of an extended component
 
-The component folder stays the single unit of ownership whether it lives directly under `targets/` or inside a package folder. Consider `database_manager` inside `targets/data_package/` and the standalone `tbb_algos` component under `targets/`.
+The component folder stays the single unit of ownership whether it lives directly under `targets/` or inside a router folder. Consider `database_manager` inside `targets/data/` and the standalone `tbb_algos` component under `targets/`.
 
 ```text title="Extended component directory tree"
 targets/
-├── data_package/
+├── data/
 │   ├── CMakeLists.txt
+│   ├── data_package/
+│   │   └── CMakeLists.txt
 │   └── database_manager/
 │       ├── CMakeLists.txt
 │       ├── database_manager.cpp
@@ -103,9 +105,9 @@ The scripts are not functions. They operate on whatever `${DIR_NAME}` holds at t
 
 ## Code generation as a first class sibling component
 
-Base **Target Layout** explains why code generation belongs in its own component directory. In **Target Layout Extended**, `targets/data_package/item_proto/` validates this pattern with Google Protobuf.
+Base **Target Layout** explains why code generation belongs in its own component directory. In **Target Layout Extended**, `targets/data/item_proto/` validates this pattern with Google Protobuf.
 
-```cmake title="targets/data_package/item_proto/CMakeLists.txt"
+```cmake title="targets/data/item_proto/CMakeLists.txt"
 cmake_path(GET CMAKE_CURRENT_LIST_DIR FILENAME DIR_NAME)
 
 add_library(${DIR_NAME} STATIC)
@@ -156,7 +158,7 @@ set_target_properties(${DIR_NAME} PROPERTIES
 target_link_libraries(${DIR_NAME} PUBLIC PkgConfig::protobuf)
 ```
 
-* **Schema input lives in version control.** The `.proto` file lives at `targets/data_package/item_proto/tle/item_proto/item_proto.proto` while generated `.pb.h` and `.pb.cc` files stay inside `${CMAKE_CURRENT_BINARY_DIR}`.
+* **Schema input lives in version control.** The `.proto` file lives at `targets/data/item_proto/tle/item_proto/item_proto.proto` while generated `.pb.h` and `.pb.cc` files stay inside `${CMAKE_CURRENT_BINARY_DIR}`.
 * **Transparent `FILE_SET` consumption.** By setting `BASE_DIRS ${CMAKE_CURRENT_BINARY_DIR}` on the `PUBLIC FILE_SET`, downstream components like `database_manager` and `db_export` link `${PROJECT_NAME}::item_proto` and write `#include <tle/item_proto/item_proto.pb.h>`.
 * **Inherited compile options with isolated warning suppressions.** The component includes both shared configuration files. It inherits all global optimization levels, debug formats, standard library hardening flags and sanitizer instrumentation. Targeted generator expressions suppress only the specific compiler warnings produced by machine generated code, while `SYSTEM ON` silences external header warnings in consumers.
 * **Isolated code generation exception.** Dedicated code generation targets like Protobuf represent the sole exception where an external generator library is linked `PUBLIC` to export machine generated schema structs. Service and algorithm components encapsulate external libraries strictly as `PRIVATE`.
