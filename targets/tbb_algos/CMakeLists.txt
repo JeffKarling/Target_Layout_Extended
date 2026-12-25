@@ -12,11 +12,7 @@ target_sources(
     PUBLIC FILE_SET ${DIR_NAME} TYPE HEADERS FILES ${PROJECT_NAME}/${DIR_NAME}/${DIR_NAME}.hpp
 )
 
-target_link_libraries(
-    ${DIR_NAME}
-    PUBLIC ${PROJECT_NAME}::observability_package
-    PRIVATE PkgConfig::tbb
-)
+target_link_libraries(${DIR_NAME} PUBLIC jring::jring PRIVATE PkgConfig::tbb)
 
 if(BUILD_TESTING)
     add_subdirectory(${DIR_NAME}TEST)

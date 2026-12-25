@@ -12,7 +12,7 @@ target_sources(
     PUBLIC FILE_SET ${DIR_NAME} TYPE HEADERS FILES ${PROJECT_NAME}/${DIR_NAME}/${DIR_NAME}.hpp
 )
 
-target_link_libraries(${DIR_NAME} PRIVATE ${PROJECT_NAME}::journal)
+target_link_libraries(${DIR_NAME} PRIVATE jring::jring)
 
 if(BUILD_TESTING)
     add_subdirectory(${DIR_NAME}TEST)

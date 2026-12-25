@@ -2,7 +2,7 @@
 
 Target Layout keeps one physical component per directory and one `STATIC` CMake target per component. That granularity enforces strict compiler boundaries and levelization during development. When a codebase grows to hundreds of components, you can group cohesive components into packages without giving up internal component isolation.
 
-This repository is small enough to stay flat in real life. It intentionally organizes components under `targets/data/` and `targets/observability/` with dedicated leaf package targets `data_package` and `observability_package` as a live educational example.
+This repository is small enough to stay flat in real life. It intentionally organizes data components under `targets/data/` with a dedicated leaf package target `data_package` as a live educational example, while linking the standalone `jring::jring` shared library externally.
 
 ## Application repositories versus library repositories
 
@@ -55,32 +55,25 @@ This repository demonstrates Option 2 with two `SHARED` packages alongside two s
 targets/
 ├── CMakeLists.txt
 ├── app/
+├── perf_scope/
 ├── tbb_algos/
-├── data/
-│   ├── CMakeLists.txt
-│   ├── data_package/
-│   │   └── CMakeLists.txt
-│   ├── database_manager/
-│   ├── db_export/
-│   └── item_proto/
-└── observability/
+└── data/
     ├── CMakeLists.txt
-    ├── observability_package/
+    ├── data_package/
     │   └── CMakeLists.txt
-    ├── journal/
-    ├── journal_policy_example/
-    └── perf_scope/
+    ├── database_manager/
+    ├── db_export/
+    └── item_proto/
 ```
 
-* **`targets/observability/` and `observability_package`.** The router registers `journal`, `perf_scope`, `journal_policy_example`, and the leaf package target `observability_package`. That `SHARED` target wraps the three components into `libobservability_package.so` so both `data_package` and `app` share one ring buffer instance.
-* **`targets/data/` and `data_package`.** The router registers `database_manager`, `db_export`, `item_proto`, and the leaf package target `data_package`. That `SHARED` target wraps the three components into `libdata_package.so`. Its internal components link `PUBLIC ${PROJECT_NAME}::observability_package` across the package boundary while linking internal `item_proto` directly as `STATIC`.
-* **`targets/tbb_algos/` and `targets/app/`.** Remain standalone top level components to show that you only group components when cohesion justifies a package. `app` stays strictly at the top of the dependency graph.
+* **`targets/data/` and `data_package`.** The router registers `database_manager`, `db_export`, `item_proto`, and the leaf package target `data_package`. That `SHARED` target wraps the three components into `libdata_package.so`. Its internal components link `PUBLIC jring::jring` against the external shared library while linking internal `item_proto` directly as `STATIC`.
+* **`targets/perf_scope/`, `targets/tbb_algos/`, and `targets/app/`.** Remain standalone top level components to show that you only group components when cohesion justifies a package. `app` stays strictly at the top of the dependency graph.
 
 Every router `CMakeLists.txt` simply discovers and registers child subdirectories. Adding a component or moving it between flat and nested router folders requires zero edits to `#include` directives or `target_link_libraries` calls.
 
 ## Step 1 Keep router files single purpose
 
-Router directories exist purely for navigation and never declare library targets. `targets/CMakeLists.txt`, `targets/data/CMakeLists.txt`, and `targets/observability/CMakeLists.txt` share the exact same content.
+Router directories exist purely for navigation and never declare library targets. `targets/CMakeLists.txt` and `targets/data/CMakeLists.txt` share the exact same content.
 
 ```cmake title="targets/data/CMakeLists.txt"
 # Auto-register subdirectories: leaf directories declare one CMake target; container directories route further.
@@ -150,7 +143,7 @@ set_target_properties(
 target_link_libraries(
     ${DIR_NAME}
     PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,${PACKAGE_TARGETS}>"
-    PUBLIC PkgConfig::protobuf ${PROJECT_NAME}::observability_package
+    PUBLIC PkgConfig::protobuf jring::jring
 )
 
 foreach(COMP_TARGET ${PACKAGE_TARGETS})
@@ -187,4 +180,4 @@ endforeach()
 
 ## What stays unchanged inside the package
 
-Moving components into a router folder does not relax any component rules. Internal components remain `STATIC` libraries, still use `#include <tle/<name>/<name>.hpp>`, keep dependencies `PRIVATE` whenever possible, and own their colocated `<name>TEST/` and `<name>BENCH/` targets. `tle::journal::extract_component` reads the leaf component directory at any nesting depth so runtime logs attribute every record to its physical component without requiring a `_package` folder suffix.
+Moving components into a router folder does not relax any component rules. Internal components remain `STATIC` libraries, still use `#include <tle/<name>/<name>.hpp>`, keep dependencies `PRIVATE` whenever possible, and own their colocated `<name>TEST/` and `<name>BENCH/` targets.

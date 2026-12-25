@@ -92,7 +92,7 @@ target_sources(${DIR_NAME}
 
 target_link_libraries(
     ${DIR_NAME}
-    PUBLIC ${PROJECT_NAME}::observability_package
+    PUBLIC jring::jring
 )
 
 if(BUILD_TESTING)
@@ -111,9 +111,8 @@ Declare the closed `struct catalog` in `targets/<name>/tle/<name>/<name>.hpp`:
 ```cpp
 namespace tle::<name> {
     struct catalog {
-        journal::catalog_entry k_boundary_fault{
+        jring::catalog_entry k_boundary_fault{
             .message_id = "51a3b901c2d44f6e87a213098df24103",
-            .component = "<name>",
             .summary = "Unhandled fault caught at component boundary firewall"
         };
     };
@@ -125,11 +124,11 @@ namespace tle::<name> {
 
 Scaffold `targets/<name>/<name>TEST/` before completing the implementation.
 Add unit tests covering:
-* Compile time `static_assert(tle::journal::is_valid_catalog(k_catalog));`.
+* Compile time `static_assert(jring::is_valid_catalog(k_catalog));`.
 * Typical valid inputs and happy paths.
 * Boundary conditions and edge cases.
 * Invalid inputs caught safely without leaking exceptions.
-* Diagnostic log verification in memory when needed using `journal::detail::set_record_sink`, `journal::flush`, and `journal::detail::reset_record_sink`.
+* Diagnostic log verification in memory when needed using `jring::set_record_sink`, `jring::flush`, and `jring::reset_record_sink`.
 
 ## Step 5. Implement logic, logging, and boundary exception firewall
 

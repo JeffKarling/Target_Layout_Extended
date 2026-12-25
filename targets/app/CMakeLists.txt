@@ -12,10 +12,7 @@ target_compile_features(${DIR_NAME} PRIVATE cxx_std_23)
 
 target_link_libraries(
     ${DIR_NAME}
-    PRIVATE
-        ${PROJECT_NAME}::data_package
-        ${PROJECT_NAME}::observability_package
-        ${PROJECT_NAME}::tbb_algos
+    PRIVATE ${PROJECT_NAME}::data_package jring::jring ${PROJECT_NAME}::tbb_algos
 )
 
 set_target_properties(

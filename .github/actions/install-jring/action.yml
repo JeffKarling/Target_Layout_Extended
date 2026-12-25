@@ -1,0 +1,49 @@
+name: Install jring
+description: Checks out jring at a pinned commit SHA, builds it as a shared library, installs it, and runs ldconfig.
+
+inputs:
+  ref:
+    description: Pinned commit SHA or tag for JeffKarling/jring
+    required: false
+    default: "51373051fcbefdbeaf54a441e101b0eb8b196420"
+  preset:
+    description: Optional CMake preset name inside jring (e.g. Clang_TSan, GNU_Default_Release)
+    required: false
+    default: ""
+  prefix:
+    description: Installation prefix for jring
+    required: false
+    default: "/usr/local"
+
+runs:
+  using: composite
+  steps:
+    - name: Checkout jring
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: JeffKarling/jring
+        ref: ${{ inputs.ref }}
+        path: _deps_jring
+
+    - name: Build and install jring
+      shell: bash
+      run: |
+        set -euo pipefail
+        SUDO=""
+        if [ "$(id -u)" -ne 0 ]; then
+          SUDO="sudo"
+        fi
+
+        if [ -n "${{ inputs.preset }}" ]; then
+          BUILD_DIR="_deps_jring/build/${{ inputs.preset }}"
+          cmake -S _deps_jring --preset "${{ inputs.preset }}" -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="${{ inputs.prefix }}"
+          cmake --build "$BUILD_DIR"
+        else
+          BUILD_DIR="_deps_jring/build"
+          cmake -S _deps_jring -B "$BUILD_DIR" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="${{ inputs.prefix }}"
+          cmake --build "$BUILD_DIR"
+        fi
+
+        $SUDO cmake --install "$BUILD_DIR" --prefix "${{ inputs.prefix }}"
+        $SUDO ldconfig
+        rm -rf _deps_jring

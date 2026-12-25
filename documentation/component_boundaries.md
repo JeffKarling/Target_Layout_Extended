@@ -2,7 +2,7 @@
 
 In a system built around physical components, the boundary between components acts as an architectural wall. A component consumer only sees `tle/<name>/<name>.hpp` and links `${PROJECT_NAME}::<name>`. Everything else stays private inside `targets/<name>/`.
 
-**Target Layout Extended** demonstrates two runtime practices at service and subsystem walls. First, unexpected exceptions thrown inside private internals are caught at the `public` `noexcept` boundary proxy. Second, boundary failures and diagnostics are recorded to `systemd-journald` through the internal `journal` library.
+**Target Layout Extended** demonstrates two runtime practices at service and subsystem walls. First, unexpected exceptions thrown inside private internals are caught at the `public` `noexcept` boundary proxy. Second, boundary failures and diagnostics are recorded to `systemd-journald` through the external `jring` shared library.
 
 For C++ implementation examples, anti patterns, and `addr2line` commands, see [boundary error and nullopt developer guide](boundary_error_developer_guide.md).
 
@@ -48,7 +48,7 @@ When a component links private third party libraries or calls system facilities,
 
 ## The Lippincott function pattern
 
-Writing repetitive `try` and `catch` blocks with multiple `catch` clauses inside every public method creates boilerplate clutter. Instead, **Target Layout Extended** uses a **Lippincott function** provided by `targets/observability/journal/`.
+Writing repetitive `try` and `catch` blocks with multiple `catch` clauses inside every public method creates boilerplate clutter. Instead, **Target Layout Extended** uses a **Lippincott function** provided by the external `jring` library.
 
 A Lippincott function is a centralized exception handling routine called from a single `catch (...)` block at a `noexcept` boundary proxy. Private helpers inside the component omit `try` and `catch` blocks so unexpected faults bubble up naturally. At the public boundary, a single catch all routine delegates to the centralized handler, which rethrows the active exception once, decodes its type, records the catalog event, and returns a clean error status.
 
@@ -56,7 +56,7 @@ Expected domain conditions such as invalid caller inputs or missing optional sta
 
 ## Binary stack traces and offline symbolization
 
-The binary logging architecture in `targets/observability/journal/` separates diagnostic recording from diagnostic symbolization.
+The binary logging architecture in `jring` separates diagnostic recording from diagnostic symbolization.
 
 **Zero symbolization overhead.** The process never inspects symbol tables or DWARF sections while handling errors, and no string allocations take place on the failure path.
 
@@ -69,5 +69,5 @@ The binary logging architecture in `targets/observability/journal/` separates di
 Colocating `<name>.catalog` inside `targets/<name>/` keeps runtime failure documentation aligned with the header contract.
 
 * **Clear boundary specification.** A developer or AI agent inspecting a component reads `<name>.hpp` to see available operations and `<name>.catalog` to see which boundary failures it reports.
-* **Direct production triage.** Operators seeing `COMPONENT` or a known `MESSAGE_ID` in `journalctl` know immediately which directory owns the failure.
+* **Direct production triage.** Operators seeing `CODE_FILE` or a known `MESSAGE_ID` in `journalctl` know immediately which directory owns the failure.
 * **Unit tested catalog hygiene.** Each `<name>TEST/` suite verifies that declared `MESSAGE_ID` strings conform to the 32 character lowercase hexadecimal UUID rule and that boundary failures return clean status values without leaking exceptions.

@@ -41,7 +41,7 @@ Run multithreaded components under ThreadSanitizer:
 cmake --workflow --preset Clang_TSan_Verify
 ```
 
-ThreadSanitizer inspects concurrent memory accesses in `journal`, `tbb_algos` and `database_manager`. It flags unprotected shared state reads, atomic memory order defects and lock order inversions.
+ThreadSanitizer inspects concurrent memory accesses in `tbb_algos` and `database_manager` alongside the linked `jring` shared library. It flags unprotected shared state reads, atomic memory order defects and lock order inversions.
 
 ## Step 4. Dual toolchain parity check
 

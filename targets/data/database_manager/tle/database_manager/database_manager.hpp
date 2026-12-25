@@ -6,30 +6,26 @@
 #include <ranges>
 #include <vector>
 #include <tle/item_proto/item_proto.pb.h>
-#include <tle/journal/journal.hpp>
+#include <jring/jring.hpp>
 
 namespace tle::database_manager {
 
     // Public catalog IDs documented in targets/data/database_manager/database_manager.catalog.
     struct catalog {
-        journal::catalog_entry k_init_failed{
+        jring::catalog_entry k_init_failed{
             .message_id = "4c8a1023e5b94d719f012a34c8b5e101",
-            .component = "database_manager",
             .summary = "Database initialization failure caught at component boundary"
         };
-        journal::catalog_entry k_add_item_failed{
+        jring::catalog_entry k_add_item_failed{
             .message_id = "4c8a1023e5b94d719f012a34c8b5e102",
-            .component = "database_manager",
             .summary = "Item insertion failure caught at component boundary"
         };
-        journal::catalog_entry k_save_failed{
+        jring::catalog_entry k_save_failed{
             .message_id = "4c8a1023e5b94d719f012a34c8b5e103",
-            .component = "database_manager",
             .summary = "Database serialization failure caught at component boundary"
         };
-        journal::catalog_entry k_load_failed{
+        jring::catalog_entry k_load_failed{
             .message_id = "4c8a1023e5b94d719f012a34c8b5e104",
-            .component = "database_manager",
             .summary = "Database deserialization failure caught at component boundary"
         };
     };
