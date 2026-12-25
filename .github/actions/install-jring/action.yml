@@ -45,5 +45,6 @@ runs:
         fi
 
         $SUDO cmake --install "$BUILD_DIR" --prefix "${{ inputs.prefix }}"
+        printf '%s/lib64\n%s/lib\n' "${{ inputs.prefix }}" "${{ inputs.prefix }}" | $SUDO tee /etc/ld.so.conf.d/jring.conf >/dev/null
         $SUDO ldconfig
         rm -rf _deps_jring
