@@ -77,6 +77,11 @@ jobs:
         with:
           key: static-analysis
 
+      - name: Install jring
+        uses: ./.github/actions/install-jring
+        with:
+          preset: GNU_Default_Release
+
       - name: Verify CMake formatting with gersemi
         run: |
           uv python install 3.14
@@ -114,14 +119,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        workflow:
-          - GNU_Default_Debug_Verify
-          - GNU_Default_Release_Verify
-          - GNU_Custom_Debug_Verify
-          - GNU_Custom_Debug_Deep_Verify
-          - GNU_Custom_Release_Verify
-          - GNU_UBSan_Verify
-          - GNU_ASan_Verify
+        include:
+          - workflow: GNU_Default_Debug_Verify
+            jring_preset: GNU_Default_Debug
+          - workflow: GNU_Default_Release_Verify
+            jring_preset: GNU_Default_Release
+          - workflow: GNU_Custom_Debug_Verify
+            jring_preset: GNU_Custom_Debug
+          - workflow: GNU_Custom_Debug_Deep_Verify
+            jring_preset: GNU_Custom_Debug_Deep
+          - workflow: GNU_Custom_Release_Verify
+            jring_preset: GNU_Custom_Release
+          - workflow: GNU_UBSan_Verify
+            jring_preset: GNU_UBSan
+          - workflow: GNU_ASan_Verify
+            jring_preset: GNU_ASan
     steps:
       - name: Install Fedora GCC toolchain and dependencies
         run: |
@@ -138,6 +150,11 @@ jobs:
         with:
           key: ${{ matrix.workflow }}
 
+      - name: Install jring
+        uses: ./.github/actions/install-jring
+        with:
+          preset: ${{ matrix.jring_preset }}
+
       - name: Execute CMake workflow preset
         run: cmake --workflow --preset ${{ matrix.workflow }}
 
@@ -151,16 +168,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        workflow:
-          - Clang_Default_Debug_Verify
-          - Clang_Default_Release_Verify
-          - Clang_Custom_Debug_Verify
-          - Clang_Custom_Debug_Deep_Verify
-          - Clang_Custom_Release_Verify
-          - Clang_UBSan_Verify
-          - Clang_TSan_Verify
-          - Clang_ASan_Verify
-          - Clang_LSan_Verify
+        include:
+          - workflow: Clang_Default_Debug_Verify
+            jring_preset: Clang_Default_Debug
+          - workflow: Clang_Default_Release_Verify
+            jring_preset: Clang_Default_Release
+          - workflow: Clang_Custom_Debug_Verify
+            jring_preset: Clang_Custom_Debug
+          - workflow: Clang_Custom_Debug_Deep_Verify
+            jring_preset: Clang_Custom_Debug_Deep
+          - workflow: Clang_Custom_Release_Verify
+            jring_preset: Clang_Custom_Release
+          - workflow: Clang_UBSan_Verify
+            jring_preset: Clang_UBSan
+          - workflow: Clang_TSan_Verify
+            jring_preset: Clang_TSan
+          - workflow: Clang_ASan_Verify
+            jring_preset: Clang_ASan
+          - workflow: Clang_LSan_Verify
+            jring_preset: Clang_LSan
     steps:
       - name: Install Fedora Clang toolchain and dependencies
         run: |
@@ -176,6 +202,11 @@ jobs:
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
           key: ${{ matrix.workflow }}
+
+      - name: Install jring
+        uses: ./.github/actions/install-jring
+        with:
+          preset: ${{ matrix.jring_preset }}
 
       - name: Execute CMake workflow preset
         run: cmake --workflow --preset ${{ matrix.workflow }}
@@ -203,9 +234,14 @@ jobs:
         with:
           key: extra-presets
 
-      - name: Verify RelWithDebInfo and MSan build presets
+      - name: Install jring for RelWithDebInfo presets
+        uses: ./.github/actions/install-jring
+        with:
+          preset: GNU_Default_Release
+
+      - name: Verify RelWithDebInfo build presets
         run: |
-          for preset in GNU_Default_RelWithDebInfo GNU_Custom_RelWithDebInfo Clang_Default_RelWithDebInfo Clang_Custom_RelWithDebInfo Clang_MSan; do
+          for preset in GNU_Default_RelWithDebInfo GNU_Custom_RelWithDebInfo Clang_Default_RelWithDebInfo Clang_Custom_RelWithDebInfo; do
             cmake --preset "$preset"
             cmake --build --preset "$preset"
           done
@@ -233,9 +269,12 @@ jobs:
           echo "$TGZ_LIST"
           echo "$TGZ_LIST" | grep -q 'bin/app$'
           echo "$TGZ_LIST" | grep -q 'libdata_package\.so\.1$'
-          echo "$TGZ_LIST" | grep -q 'libobservability_package\.so\.1$'
-          echo "$TGZ_LIST" | grep -q 'tle-journal\.catalog$'
+          echo "$TGZ_LIST" | grep -q 'tle-database_manager\.catalog$'
           echo "$TGZ_LIST" | grep -q 'LICENSE$'
+          if echo "$TGZ_LIST" | grep -q 'libjring'; then
+            echo "Error: libjring should not be bundled in TGZ package."
+            exit 1
+          fi
           if echo "$TGZ_LIST" | grep -E '\.(hpp|h|a)$|\.so$'; then
             echo "Error: leaked development artifacts found in TGZ package."
             exit 1
@@ -245,13 +284,26 @@ jobs:
           echo "$RPM_LIST"
           echo "$RPM_LIST" | grep -q '/usr/bin/app$'
           echo "$RPM_LIST" | grep -q 'libdata_package\.so\.1$'
-          echo "$RPM_LIST" | grep -q 'libobservability_package\.so\.1$'
-          echo "$RPM_LIST" | grep -q '/usr/lib/systemd/catalog/tle-journal\.catalog$'
+          echo "$RPM_LIST" | grep -q '/usr/lib/systemd/catalog/tle-database_manager\.catalog$'
           echo "$RPM_LIST" | grep -q '/usr/share/doc/tle/LICENSE$'
+          if echo "$RPM_LIST" | grep -q 'libjring'; then
+            echo "Error: libjring should not be bundled in RPM package."
+            exit 1
+          fi
           if echo "$RPM_LIST" | grep -E '\.(hpp|h|a)$|\.so$'; then
             echo "Error: leaked development artifacts found in RPM package."
             exit 1
           fi
+
+      - name: Install jring with MSan instrumentation
+        uses: ./.github/actions/install-jring
+        with:
+          preset: Clang_MSan
+
+      - name: Verify MSan build preset
+        run: |
+          cmake --preset Clang_MSan
+          cmake --build --preset Clang_MSan
 
       - name: Upload architecture diagram and benchmark artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -12,15 +12,15 @@ By default, `journal` operates as an in-memory flight recorder.
 
 High volume `debug` logs remain inside the ring buffer with zero `systemd-journald` I/O traffic. When a record at or above `lookbehind_trigger` such as `error` or a boundary exception is processed, the consumer thread automatically flushes recent skipped `debug` breadcrumbs in sequence order with `LOG_LOOKBEHIND=1` ahead of the fault.
 
-Runtime controllers can adjust per-level strides, congestion thresholds, or per-component `debug` microscope overrides at any time via `journal::activate_policy` and `journal::make_component_override`.
+Runtime controllers can adjust per-level strides, congestion thresholds, and lookbehind settings at any time via `jring::activate_policy`.
 
-The `journal` component follows a strict last caller wins model. It must never embed IPC, networking, or authentication logic. External interfaces must reside in separate higher level components that link `${PROJECT_NAME}::journal`. Those adapters can expose POSIX signals or protocols like Varlink, D-Bus, and HTTP REST.
+`jring` follows a strict last caller wins model. It never embeds IPC, networking, or authentication logic. External interfaces reside in separate higher level components that link `jring::jring`.
 
 ## All eight Syslog severity classifications
 
 Use the strong scoped enumeration `journal::severity`. It covers all eight standard Syslog levels from `emergency` to `debug`.
 
-Pass strong types `journal::severity`, `journal::message` and `journal::binary_payload` in any order to `journal::log`. The component name is deduced automatically at compile time from the caller source location under the physical one name rule.
+Pass strong types `jring::severity`, `jring::message` and `jring::binary_payload` in any order to `jring::log`. Call site attribution comes directly from `std::source_location` via `CODE_FILE`, `CODE_LINE`, and `CODE_FUNC`.
 
 ## Catalog entries strictly at component boundaries
 
@@ -40,4 +40,4 @@ Binary stack traces attached in `RAW_PAYLOAD=` contain raw 64 bit machine instru
 
 Do not attempt to demangle or symbolize stack traces at runtime inside component boundaries. Offline tools such as `addr2line` or `llvm-addr2line` map the captured addresses back to source files and function names against the binary.
 
-In unit tests that verify diagnostic emissions, redirect the consumer thread into memory with `journal::detail::set_record_sink`. Synchronize using `journal::flush` and restore the default sink with `journal::detail::reset_record_sink`.
+In unit tests that verify diagnostic emissions, redirect the consumer thread into memory with `jring::set_record_sink`. Synchronize using `jring::flush` and restore the default sink with `jring::reset_record_sink`.

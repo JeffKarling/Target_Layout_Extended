@@ -2,7 +2,7 @@
 #include <tle/db_export/db_export.hpp>
 #include <filesystem>
 #include <tle/item_proto/item_proto.pb.h>
-#include <tle/journal/journal.hpp>
+#include <jring/jring.hpp>
 #include <ranges>
 #include <string>
 #include <system_error>
@@ -13,7 +13,7 @@
 int main() {
   namespace dm = tle::database_manager;
   namespace de = tle::db_export;
-  namespace jrn = tle::journal;
+  namespace jrn = jring;
   namespace ta = tle::tbb_algos;
 
   std::filesystem::path const db_path =

@@ -12,8 +12,8 @@
 namespace dm = tle::database_manager;
 namespace de = tle::db_export;
 
-static_assert(tle::journal::single_entry_catalog<de::catalog>);
-static_assert(tle::journal::is_valid_catalog(de::k_catalog));
+static_assert(jring::single_entry_catalog<de::catalog>);
+static_assert(jring::is_valid_catalog(de::k_catalog));
 
 TEST(DbExportTest, FormatsSavedDatabaseSnapshot) {
     std::filesystem::path const test_db = "test_export.pb";

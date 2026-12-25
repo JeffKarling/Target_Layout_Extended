@@ -1,9 +1,0 @@
-{
-  "component": "journal",
-  "wall_ns_per_op": 246755.215,
-  "cycles_per_op": 376387.935,
-  "instructions_per_op": 268963.385,
-  "ipc": 0.715,
-  "branch_misses_per_op": 1.370,
-  "cache_misses_per_op": 189.135
-}

@@ -6,14 +6,13 @@
 #include <ranges>
 #include <sstream>
 #include <string>
-#include <tle/journal/journal.hpp>
+#include <jring/jring.hpp>
 
 namespace tle::db_export {
 
     struct catalog {
-        journal::catalog_entry k_export_failed{
+        jring::catalog_entry k_export_failed{
             .message_id = "8e4c9201b7a34d568f120c93e5d7b301",
-            .component = "db_export",
             .summary = "Database snapshot export failure caught at component boundary"
         };
     };

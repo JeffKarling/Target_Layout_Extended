@@ -52,7 +52,7 @@ target_sources(${DIR_NAME}
 
 target_link_libraries(${DIR_NAME}
         PUBLIC
-        ${PROJECT_NAME}::journal
+        jring::jring
 )
 
 if(BUILD_TESTING)
@@ -60,7 +60,7 @@ if(BUILD_TESTING)
 endif()
 ```
 
-Every operational component links `${PROJECT_NAME}::journal` as `PUBLIC` because its public header declares catalog entries. All external third party dependencies must be linked `PRIVATE` in `targets/<name>/CMakeLists.txt`. Public headers must never include third party headers or expose vendor types. Components requiring custom compiler flags or warning suppressions follow [local overrides for shared target defaults](standards/override_shared_target_defaults.md).
+Every operational component links `jring::jring` as `PUBLIC` because its public header declares catalog entries. All external third party dependencies other than `jring::jring` must be linked `PRIVATE` in `targets/<name>/CMakeLists.txt`. Public headers must never include unapproved third party headers or expose vendor types. Components requiring custom compiler flags or warning suppressions follow [local overrides for shared target defaults](standards/override_shared_target_defaults.md).
 
 ### Upfront dependency consultation and encapsulation
 
@@ -76,14 +76,13 @@ Declare the public interface in `targets/<name>/tle/<name>/<name>.hpp`. Public i
 #pragma once
 
 #include <span>
-#include <tle/journal/journal.hpp>
+#include <jring/jring.hpp>
 
 namespace tle::<name> {
 
     struct catalog {
-        journal::catalog_entry k_execution_failed{
+        jring::catalog_entry k_execution_failed{
             .message_id = "a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            .component = "<name>",
             .summary = "Workload execution failure caught at component boundary"
         };
     };

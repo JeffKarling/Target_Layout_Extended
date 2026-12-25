@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include <tle/database_manager/database_manager.hpp>
 #include <tle/item_proto/item_proto.pb.h>
-#include <tle/journal/journal.hpp>
+#include <jring/jring.hpp>
 #include <filesystem>
 #include <string>
 #include <system_error>
@@ -9,14 +9,14 @@
 
 namespace dm = tle::database_manager;
 
-static_assert(tle::journal::is_valid_catalog(dm::k_catalog));
-static_assert(!tle::journal::single_entry_catalog<dm::catalog>);
+static_assert(jring::is_valid_catalog(dm::k_catalog));
+static_assert(!jring::single_entry_catalog<dm::catalog>);
 
 TEST(DatabaseManagerTest, CatalogIdsAreValidHexUuids) {
-    EXPECT_TRUE(tle::journal::is_valid_message_id(dm::k_catalog.k_init_failed.message_id));
-    EXPECT_TRUE(tle::journal::is_valid_message_id(dm::k_catalog.k_add_item_failed.message_id));
-    EXPECT_TRUE(tle::journal::is_valid_message_id(dm::k_catalog.k_save_failed.message_id));
-    EXPECT_TRUE(tle::journal::is_valid_message_id(dm::k_catalog.k_load_failed.message_id));
+    EXPECT_TRUE(jring::is_valid_message_id(dm::k_catalog.k_init_failed.message_id));
+    EXPECT_TRUE(jring::is_valid_message_id(dm::k_catalog.k_add_item_failed.message_id));
+    EXPECT_TRUE(jring::is_valid_message_id(dm::k_catalog.k_save_failed.message_id));
+    EXPECT_TRUE(jring::is_valid_message_id(dm::k_catalog.k_load_failed.message_id));
 }
 
 TEST(DatabaseManagerTest, AddRetrieveAndSaveItemsWorks) {

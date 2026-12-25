@@ -1,5 +1,5 @@
 #include <database_helper.hpp>
-#include <tle/journal/journal.hpp>
+#include <jring/jring.hpp>
 #include <fstream>
 #include <string>
 #include <system_error>
@@ -16,9 +16,9 @@ namespace tle::database_manager::detail {
         }
         std::error_code err_code;
         if (!std::filesystem::exists(parent, err_code)) {
-            journal::log(
-                journal::severity::error,
-                journal::message{"parent directory does not exist for path: " + path.string()}
+            jring::log(
+                jring::severity::error,
+                jring::message{"parent directory does not exist for path: " + path.string()}
             );
             return false;
         }

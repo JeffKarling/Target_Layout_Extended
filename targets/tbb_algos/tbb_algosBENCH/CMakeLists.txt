@@ -15,7 +15,7 @@ target_compile_definitions(
 
 target_link_libraries(
     ${DIR_NAME}
-    PRIVATE ${PROJECT_NAME}::${COMPONENT_NAME} ${PROJECT_NAME}::observability_package
+    PRIVATE ${PROJECT_NAME}::${COMPONENT_NAME} ${PROJECT_NAME}::perf_scope
 )
 
 add_test(NAME ${DIR_NAME} COMMAND ${DIR_NAME})

@@ -1,5 +1,5 @@
 #include <tle/perf_scope/perf_scope.hpp>
-#include <tle/journal/journal.hpp>
+#include <jring/jring.hpp>
 
 #include <linux/perf_event.h>
 #include <sys/ioctl.h>
@@ -21,17 +21,15 @@
 namespace tle::perf_scope {
 
     namespace {
-        namespace jrn = tle::journal;
+        namespace jrn = jring;
 
         inline constexpr jrn::catalog_entry k_baseline_io_error{
             .message_id = "9b2e5a11c4d74f08a6123e89f1b4d002",
-            .component = "perf_scope",
             .summary = "Baseline file I/O failure caught at component boundary"
         };
 
         inline constexpr jrn::catalog_entry k_workload_exception{
             .message_id = "9b2e5a11c4d74f08a6123e89f1b4d003",
-            .component = "perf_scope",
             .summary = "Benchmark workload exception caught at component boundary"
         };
 

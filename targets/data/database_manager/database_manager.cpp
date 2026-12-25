@@ -1,7 +1,7 @@
 #include <tle/database_manager/database_manager.hpp>
 #include <database_helper.hpp>
 #include <tle/item_proto/item_proto.pb.h>
-#include <tle/journal/journal.hpp>
+#include <jring/jring.hpp>
 #include <algorithm>
 #include <cstddef>
 #include <fstream>
@@ -36,7 +36,7 @@ namespace tle::database_manager {
 
     auto database_store::open(const std::filesystem::path& db_path) noexcept -> std::optional<database_store> {
         if (db_path.empty()) {
-            journal::log(journal::severity::warning, journal::message{"rejected open with empty database path"});
+            jring::log(jring::severity::warning, jring::message{"rejected open with empty database path"});
             return std::nullopt;
         }
         try {
@@ -46,7 +46,7 @@ namespace tle::database_manager {
             }
             return store;
         } catch (...) {
-            (void)journal::catch_boundary_exception(k_catalog.k_init_failed);
+            (void)jring::catch_boundary_exception(k_catalog.k_init_failed);
             return std::nullopt;
         }
     }
@@ -58,7 +58,7 @@ namespace tle::database_manager {
 
     auto database_store::initialize(const std::filesystem::path& db_path) noexcept -> bool {
         if (db_path.empty()) {
-            journal::log(journal::severity::warning, journal::message{"rejected initialize with empty database path"});
+            jring::log(jring::severity::warning, jring::message{"rejected initialize with empty database path"});
             return false;
         }
         try {
@@ -66,13 +66,13 @@ namespace tle::database_manager {
             _db_path = db_path;
             return load();
         } catch (...) {
-            return journal::catch_boundary_exception(k_catalog.k_init_failed);
+            return jring::catch_boundary_exception(k_catalog.k_init_failed);
         }
     }
 
     auto database_store::add_item(const Item& item) noexcept -> bool {
         if (item.id().empty()) {
-            journal::log(journal::severity::warning, journal::message{"rejected item with empty id"});
+            jring::log(jring::severity::warning, jring::message{"rejected item with empty id"});
             return false;
         }
         try {
@@ -91,7 +91,7 @@ namespace tle::database_manager {
             *(_database.add_items()) = item;
             return true;
         } catch (...) {
-            return journal::catch_boundary_exception(k_catalog.k_add_item_failed);
+            return jring::catch_boundary_exception(k_catalog.k_add_item_failed);
         }
     }
 
@@ -102,30 +102,30 @@ namespace tle::database_manager {
     auto database_store::save_to(const std::filesystem::path& path) const noexcept -> bool {
         try {
             if (!detail::is_writable_path(path)) {
-                journal::log(
-                    journal::severity::error,
-                    journal::message{"destination path is not writable: " + path.string()}
+                jring::log(
+                    jring::severity::error,
+                    jring::message{"destination path is not writable: " + path.string()}
                 );
                 return false;
             }
 
             std::ofstream out(path.string(), std::ios::out | std::ios::binary | std::ios::trunc);
             if (!out.is_open()) {
-                journal::log(
-                    journal::severity::error,
-                    journal::message{"failed to open destination file: " + path.string()}
+                jring::log(
+                    jring::severity::error,
+                    jring::message{"failed to open destination file: " + path.string()}
                 );
                 return false;
             }
             if (!_database.SerializeToOstream(&out)) {
-                throw journal::catalog_exception(
+                throw jring::catalog_exception(
                     k_catalog.k_save_failed,
                     "protobuf serialization failed for: " + path.string()
                 );
             }
             return true;
         } catch (...) {
-            return journal::catch_boundary_exception(k_catalog.k_save_failed);
+            return jring::catch_boundary_exception(k_catalog.k_save_failed);
         }
     }
 
@@ -143,14 +143,14 @@ namespace tle::database_manager {
             }
             if (!_database.ParseFromIstream(&input)) {
                 _database.Clear();
-                throw journal::catalog_exception(
+                throw jring::catalog_exception(
                     k_catalog.k_load_failed,
                     "failed to parse binary database: " + _db_path.string()
                 );
             }
             return true;
         } catch (...) {
-            return journal::catch_boundary_exception(k_catalog.k_load_failed);
+            return jring::catch_boundary_exception(k_catalog.k_load_failed);
         }
     }
 
@@ -161,7 +161,7 @@ namespace tle::database_manager {
                 std::ranges::subrange(_database.items().begin(), _database.items().end())
             );
         } catch (...) {
-            (void)journal::catch_boundary_exception(k_catalog.k_load_failed);
+            (void)jring::catch_boundary_exception(k_catalog.k_load_failed);
             return {};
         }
     }

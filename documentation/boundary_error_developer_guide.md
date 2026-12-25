@@ -67,9 +67,9 @@ auto database_store::save_to(const std::filesystem::path& path) const noexcept -
 
 ## The centralized Lippincott routine
 
-The single shared Lippincott function in `targets/observability/journal/journal_boundary.cpp` rethrows the active exception once and dispatches every exception type in one place.
+The single shared Lippincott function is provided by the external `jring` shared library in `jring_boundary.cpp`. It rethrows the active exception once and dispatches every exception type in one place.
 
-```cpp title="targets/observability/journal/journal_boundary.cpp"
+```cpp title="jring_boundary.cpp in jring"
 auto catch_boundary_exception(
     const catalog_entry& default_entry,
     std::source_location location
@@ -148,14 +148,12 @@ Each component declares its boundary failure contracts in a closed `struct catal
 
 ```cpp title="targets/data/database_manager/tle/database_manager/database_manager.hpp"
 struct catalog {
-    journal::catalog_entry k_init_failed{
+    jring::catalog_entry k_init_failed{
         .message_id = "4c8a1023e5b94d719f012a34c8b5e101",
-        .component = "database_manager",
         .summary = "Database initialization failure caught at component boundary"
     };
-    journal::catalog_entry k_add_item_failed{
+    jring::catalog_entry k_add_item_failed{
         .message_id = "4c8a1023e5b94d719f012a34c8b5e102",
-        .component = "database_manager",
         .summary = "Item insertion failure caught at component boundary"
     };
     // Up to 8 catalog_entry fields total
@@ -167,7 +165,7 @@ inline constexpr catalog k_catalog{};
 
 **Multiple entry selection.** When `struct catalog` declares two to eight entries, the boundary must pass the specific fallback entry such as `journal::catch_boundary_exception(k_catalog.k_add_item_failed)`.
 
-**Catalog constraints.** `journal.hpp` checks `sizeof(catalog)` against `sizeof(catalog_entry)` in a `consteval` validator. Only `catalog_entry` members are allowed, the maximum is 8 entries, and every `message_id` must be 32 lowercase hexadecimal characters generated via `systemd-id128 new` or `journalctl --new-id128`.
+**Catalog constraints.** `<jring/jring.hpp>` checks `sizeof(catalog)` against `sizeof(catalog_entry)` in a `consteval` validator. Only `catalog_entry` members are allowed, the maximum is 8 entries, and every `message_id` must be 32 lowercase hexadecimal characters generated via `systemd-id128 new` or `journalctl --new-id128`.
 
 ## Documenting and querying catalog files
 
@@ -189,7 +187,7 @@ could not be parsed.
 Query boundary events and install catalog descriptions on Linux hosts with `journalctl`.
 
 ```bash title="Filter events and register catalog descriptions"
-journalctl COMPONENT=database_manager PRIORITY=3 -o verbose
+journalctl MESSAGE_ID=4c8a1023e5b94d719f012a34c8b5e101 PRIORITY=3 -o verbose
 sudo cp targets/*/*.catalog /usr/lib/systemd/catalog/
 sudo journalctl --update-catalog
 journalctl -x MESSAGE_ID=4c8a1023e5b94d719f012a34c8b5e101
@@ -201,15 +199,15 @@ Boundary events store raw 64 bit frame addresses in `RAW_PAYLOAD` rather than pa
 
 ```bash title="Query RAW_PAYLOAD and resolve frame addresses"
 journalctl -g "snapshot \+ trace" -n 1 -o json
-addr2line -e ./build/Clang_Custom_Debug/targets/observability/journal/journalTEST/journalTEST -f -C 0x4058bf 0x4036d6
+addr2line -e ./build/Clang_Custom_Debug/bin/app -f -C 0x4058bf 0x4036d6
 ```
 
 ```json title="systemd-journald JSON record with RAW_PAYLOAD"
 {
-  "MESSAGE": "[journal] snapshot + trace",
+  "MESSAGE": "snapshot + trace",
   "CODE_LINE": "232",
   "RAW_PAYLOAD": [191,88,64,0,0,0,0,0, 214,54,64,0,0,0,0,0]
 }
 ```
 
-The test `SymbolizesBinaryStacktraceAddressesUsingAddr2line` in `targets/observability/journal/journalTEST/journalTEST.cpp` verifies this workflow end to end, including executable base offset calculation for position independent binaries.
+The standalone `jring` repository verifies this workflow end to end with `SymbolizesBinaryStacktraceAddressesUsingAddr2line` in `jringTEST.cpp`, including executable base offset calculation for position independent binaries.

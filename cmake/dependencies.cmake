@@ -11,7 +11,7 @@ if(NOT PROTOC_EXECUTABLE)
 endif()
 
 pkg_check_modules(tbb GLOBAL REQUIRED IMPORTED_TARGET tbb)
-pkg_check_modules(libsystemd GLOBAL REQUIRED IMPORTED_TARGET libsystemd)
+find_package(jring CONFIG GLOBAL REQUIRED)
 
 if(BUILD_TESTING)
     pkg_check_modules(GTEST GLOBAL REQUIRED IMPORTED_TARGET gtest gtest_main)

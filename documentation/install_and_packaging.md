@@ -13,16 +13,12 @@ Every install target uses standard Linux paths from `GNUInstallDirs` plus one pr
 ├── lib64/
 │   └── tle/
 │       ├── libdata_package.so.1
-│       ├── libdata_package.so.1.3.0
-│       ├── libobservability_package.so.1
-│       └── libobservability_package.so.1.3.0
+│       └── libdata_package.so.1.3.0
 ├── lib/
 │   └── systemd/
 │       └── catalog/
 │           ├── tle-database_manager.catalog
 │           ├── tle-db_export.catalog
-│           ├── tle-journal.catalog
-│           ├── tle-journal_policy_example.catalog
 │           ├── tle-perf_scope.catalog
 │           └── tle-tbb_algos.catalog
 └── share/
@@ -33,7 +29,7 @@ Every install target uses standard Linux paths from `GNUInstallDirs` plus one pr
 
 **Executable binary.** The `app` target installs into `${CMAKE_INSTALL_BINDIR}`.
 
-**Private runtime libraries.** Both `data_package` and `observability_package` install into `${CMAKE_INSTALL_LIBDIR}/${PROJECT_NAME}` with `NAMELINK_SKIP`. Placing internal shared libraries inside a private subdirectory without unversioned `.so` linker namelinks prevents external projects from accidentally linking against them.
+**Private runtime libraries.** `data_package` installs into `${CMAKE_INSTALL_LIBDIR}/${PROJECT_NAME}` with `NAMELINK_SKIP`. Placing internal shared libraries inside a private subdirectory without unversioned `.so` linker namelinks prevents external projects from accidentally linking against them. The external `jring` library installs separately as a system shared dependency and is not bundled in `tle` packages.
 
 **Message catalogs.** The shared template `cmake/templates/target_properties.cmake` checks each component directory for `${DIR_NAME}.catalog` and installs matching files into `${TLE_INSTALL_CATALOGDIR}` as `${PROJECT_NAME}-${DIR_NAME}.catalog`. Prefixing catalog filenames with `tle-` prevents collisions inside `/usr/lib/systemd/catalog`.
 
@@ -47,7 +43,7 @@ Installed ELF binaries use `$ORIGIN` relative runtime search paths so `app` runs
 
 **Application search path.** `targets/app/CMakeLists.txt` sets `INSTALL_RPATH` to `$ORIGIN/../${CMAKE_INSTALL_LIBDIR}/${PROJECT_NAME}`. When `app` starts from `<prefix>/bin/app`, the dynamic loader navigates one directory up and resolves the private package libraries inside `<prefix>/lib64/tle` or `<prefix>/lib/tle`.
 
-**Package library search path.** `data_package` and `observability_package` both set `INSTALL_RPATH` to `$ORIGIN`. Because `data_package` links `observability_package`, the dynamic loader resolves that sibling library directly inside the private package directory.
+**Package library search path.** `data_package` sets `INSTALL_RPATH` to `$ORIGIN`. External system libraries such as `libjring.so.1` resolve through the dynamic loader cache configured by `ldconfig`.
 
 ## Staging an install locally
 

@@ -6,8 +6,8 @@
 
 namespace ta = tle::tbb_algos;
 
-static_assert(tle::journal::single_entry_catalog<ta::catalog>);
-static_assert(tle::journal::is_valid_catalog(ta::k_catalog));
+static_assert(jring::single_entry_catalog<ta::catalog>);
+static_assert(jring::is_valid_catalog(ta::k_catalog));
 
 TEST(TbbAlgosTest, ParallelDoubleDoublesValues) {
     std::vector<int> numbers = {1, 2, 3, 4, 5};

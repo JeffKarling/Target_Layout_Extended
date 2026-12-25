@@ -1,5 +1,5 @@
 #include <tle/tbb_algos/tbb_algos.hpp>
-#include <tle/journal/journal.hpp>
+#include <jring/jring.hpp>
 #include <oneapi/tbb/blocked_range.h>
 #include <oneapi/tbb/parallel_for.h>
 #include <oneapi/tbb/parallel_for_each.h>
@@ -35,7 +35,7 @@ namespace tle::tbb_algos {
             });
             return true;
         } catch (...) {
-            return journal::catch_boundary_exception(k_catalog);
+            return jring::catch_boundary_exception(k_catalog);
         }
     }
 
@@ -44,7 +44,7 @@ namespace tle::tbb_algos {
         std::size_t inner_iterations
     ) noexcept -> bool {
         if (inner_iterations == 0U) {
-            journal::log(journal::severity::warning, journal::message{"inner_iterations must be greater than zero"});
+            jring::log(jring::severity::warning, jring::message{"inner_iterations must be greater than zero"});
             return false;
         }
         try {
@@ -58,7 +58,7 @@ namespace tle::tbb_algos {
             });
             return true;
         } catch (...) {
-            return journal::catch_boundary_exception(k_catalog);
+            return jring::catch_boundary_exception(k_catalog);
         }
     }
 
@@ -70,7 +70,7 @@ namespace tle::tbb_algos {
         float c
     ) noexcept -> bool {
         if (output.size() != input.size()) {
-            journal::log(journal::severity::warning, journal::message{"output and input span sizes must match"});
+            jring::log(jring::severity::warning, jring::message{"output and input span sizes must match"});
             return false;
         }
         if (output.empty()) {
@@ -91,7 +91,7 @@ namespace tle::tbb_algos {
             );
             return true;
         } catch (...) {
-            return journal::catch_boundary_exception(k_catalog);
+            return jring::catch_boundary_exception(k_catalog);
         }
     }
 

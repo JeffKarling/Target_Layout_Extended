@@ -18,14 +18,14 @@ A flat directory of components works well for small and medium repositories, but
 
 **Application versus library repositories.** Mixing a production executable and a reusable library SDK inside one release unit is discouraged in production because applications and libraries have different lifecycles and stability contracts. For educational maintainability, this repository models a single **production executable** rather than maintaining two separate repositories. Every physical design rule, one name convention, and package grouping technique shown here applies identically when building a standalone library repository.
 
-Even though this repository is small, it organizes components under `targets/data/` and `targets/observability/` with dedicated leaf package targets `data_package` and `observability_package`. See [grouping components into packages](package_grouping_guide.md) for the practical CMake patterns and tradeoffs.
+Even though this repository is small, it organizes data components under `targets/data/` with a dedicated leaf package target `data_package`, while keeping `perf_scope` and `tbb_algos` standalone. See [grouping components into packages](package_grouping_guide.md) for the practical CMake patterns and tradeoffs.
 
 ## Prerequisites
 
 This guide details the infrastructure required for production Linux engineering. Read [component boundaries and catalogs](component_boundaries.md) to explore the boundary failure contract, or follow [adding a component](adding_a_component.md) when scaffolding a new component. For large repositories, read [grouping components into packages](package_grouping_guide.md) to scale the physical model. Explore [engineering standards](standards/index.md) for interface design, ranges usage and compiler policies.
 
 * **Toolchain.** CMake 4.3 or newer, GCC and Clang with C++23 support.
-* **Libraries.** `protobuf` with a matching `protoc`, `tbb`, `libsystemd` and `gtest` when `BUILD_TESTING` is on.
+* **Libraries.** `protobuf` with a matching `protoc`, `tbb`, `jring` and `gtest` when `BUILD_TESTING` is on.
 * **Optional tools.** Use `perf` for profiling components and `dot` from Graphviz for dependency graphs. Static analysis uses `clang-tidy`, `include-what-you-use` and `cppcheck`. The build picks up `ccache` automatically when present.
 
 ## Anatomy of an extended component
@@ -179,7 +179,7 @@ target_link_libraries(
     ${DIR_NAME}
     PRIVATE
         ${PROJECT_NAME}::data_package
-        ${PROJECT_NAME}::observability_package
+        jring::jring
         ${PROJECT_NAME}::tbb_algos
 )
 ```

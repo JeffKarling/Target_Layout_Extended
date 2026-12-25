@@ -16,7 +16,7 @@ This project is **opinionated** and only supports Linux OS and development envir
 ## Production Extensions
 
 * **Robust error isolation.** Centralized Lippincott handlers automatically enforce boundary contracts across components, converting internal failures into external well defined return codes. Pre defined contract log detailes is also generated with structured information into systemd-journald.
-* **Custom logging library.** A thin logging library, `journal`, delivers high performance structured logging and diagnostics features for a Lakos component architecture design.`journal` is thighly integrated with Linux systemd-journald providing component contractually defined logs.
+* **External logging library.** A standalone shared library, `jring`, delivers high performance structured logging and diagnostics for a Lakos component architecture design. `jring` integrates directly with Linux systemd-journald and is consumed via `find_package(jring CONFIG REQUIRED)`.
 * **Logg based post-mortem diagnostics.** Boundary failures is captured with exact throw points and call sequence directly into system journals with zero runtime performance penalty enabling automated back end debugging analysis.
 * **Performance regression protection.** Colocated component benchmarks track performance from initial creation through every subsequent change to guard against regressions. Default hardware performance counters enable precise bottleneck detection and emit clear directives that guide engineering effort and automated optimization loops.
 * **Cargo-style build consistency.** Centralized configuration templates establish workspace-wide compiler flags, analysis rules, and warnings while allowing individual components to define local overrides cleanly.

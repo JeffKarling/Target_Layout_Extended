@@ -31,7 +31,7 @@ set_target_properties(
 target_link_libraries(
     ${DIR_NAME}
     PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,${PACKAGE_TARGETS}>"
-    PUBLIC PkgConfig::protobuf ${PROJECT_NAME}::observability_package
+    PUBLIC PkgConfig::protobuf jring::jring
 )
 
 foreach(COMP_TARGET ${PACKAGE_TARGETS})
