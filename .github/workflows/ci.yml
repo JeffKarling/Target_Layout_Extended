@@ -63,11 +63,20 @@ jobs:
     steps:
       - name: Install Fedora toolchain and dependencies
         run: |
-          dnf install -y \
-            gcc-c++ clang clang-tools-extra cmake ninja-build ccache \
-            pkgconf-pkg-config protobuf-compiler protobuf-devel \
-            tbb-devel systemd-devel gtest-devel \
-            iwyu cppcheck graphviz git uv
+          for attempt in 1 2 3; do
+            if dnf install -y \
+              gcc-c++ clang clang-tools-extra cmake ninja-build ccache \
+              pkgconf-pkg-config protobuf-compiler protobuf-devel \
+              tbb-devel systemd-devel gtest-devel \
+              iwyu cppcheck graphviz git uv; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            dnf clean metadata || true
+            sleep 10
+          done
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -137,10 +146,19 @@ jobs:
     steps:
       - name: Install Fedora GCC toolchain and dependencies
         run: |
-          dnf install -y \
-            gcc-c++ libasan libubsan cmake ninja-build ccache \
-            pkgconf-pkg-config protobuf-compiler protobuf-devel \
-            tbb-devel systemd-devel gtest-devel git
+          for attempt in 1 2 3; do
+            if dnf install -y \
+              gcc-c++ libasan libubsan cmake ninja-build ccache \
+              pkgconf-pkg-config protobuf-compiler protobuf-devel \
+              tbb-devel systemd-devel gtest-devel git; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            dnf clean metadata || true
+            sleep 10
+          done
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -190,10 +208,19 @@ jobs:
     steps:
       - name: Install Fedora Clang toolchain and dependencies
         run: |
-          dnf install -y \
-            clang compiler-rt gcc-c++ cmake ninja-build ccache \
-            pkgconf-pkg-config protobuf-compiler protobuf-devel \
-            tbb-devel systemd-devel gtest-devel git
+          for attempt in 1 2 3; do
+            if dnf install -y \
+              clang compiler-rt gcc-c++ cmake ninja-build ccache \
+              pkgconf-pkg-config protobuf-compiler protobuf-devel \
+              tbb-devel systemd-devel gtest-devel git; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            dnf clean metadata || true
+            sleep 10
+          done
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -221,10 +248,19 @@ jobs:
     steps:
       - name: Install Fedora toolchain and Graphviz
         run: |
-          dnf install -y \
-            gcc-c++ clang compiler-rt cmake ninja-build ccache \
-            pkgconf-pkg-config protobuf-compiler protobuf-devel \
-            tbb-devel systemd-devel gtest-devel graphviz rpm-build git
+          for attempt in 1 2 3; do
+            if dnf install -y \
+              gcc-c++ clang compiler-rt cmake ninja-build ccache \
+              pkgconf-pkg-config protobuf-compiler protobuf-devel \
+              tbb-devel systemd-devel gtest-devel graphviz rpm-build git; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            dnf clean metadata || true
+            sleep 10
+          done
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
